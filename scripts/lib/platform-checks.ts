@@ -204,7 +204,19 @@ export async function resolveWechatCredentials(deps: CheckDeps): Promise<WechatC
     };
   }
 
-  for (const file of [`${deps.cwd}/.v2creator/.env`, `${deps.home}/.v2creator/.env`]) {
+  const credentialDirs = [
+    deps.env.V2CREATOR_CREDENTIALS_DIR,
+    `${deps.home}/.v2creator/credentials`,
+    `${deps.cwd}/.v2creator/credentials`,
+  ].filter((dir): dir is string => Boolean(dir));
+
+  const candidates = [
+    ...credentialDirs.flatMap((dir) => [`${dir}/wechat.env`, `${dir}/.env`]),
+    `${deps.cwd}/.v2creator/.env`,
+    `${deps.home}/.v2creator/.env`,
+  ];
+
+  for (const file of candidates) {
     const content = await deps.readFile(file);
     if (!content) continue;
     const appId = content.match(/^WECHAT_APP_ID=(.+)$/m)?.[1]?.trim();

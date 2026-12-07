@@ -20,6 +20,10 @@ metadata:
 - 依赖 **lark-cli / larksuiteoapi/lark-mcp（均为飞书官方）**，风险低。
 - 应用 scope 最小化：只申请 `docx:document`、`wiki:wiki` 等发布必需权限，避免过度授权。
 
+## 凭据与登录态
+
+凭据由宿主 / `lark-cli` 自管，不在项目内；如需本地 token，放 `~/.v2creator/credentials/`。规范见 [docs/credentials.md](../../docs/credentials.md)。
+
 ## 生命周期
 
 | 阶段 | 命令 | 成功判据 | 失败时 |

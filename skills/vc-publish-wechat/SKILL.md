@@ -14,6 +14,10 @@ version: 1.58.1
 - **第三方 MCP 均有风险**：gzh-mcp / wechat-mp-mcp-server / wechatmp-publish-mcp / redcao-mcp 为社区封装，会把 AppID/Secret 交给本地第三方进程；默认不作为首选。
 - **公开群发不可逆**：默认只创建草稿，人工确认后才发布。
 
+## 凭据与登录态
+
+AppID/Secret **不入库**，放 `~/.v2creator/credentials/wechat.env`（或 `$V2CREATOR_CREDENTIALS_DIR`），目录 700、文件 600。规范见 [docs/credentials.md](../../docs/credentials.md)。
+
 ## 生命周期
 
 | 阶段 | 命令 | 成功判据 | 失败时 |

@@ -21,6 +21,10 @@ metadata:
 - 授权后可读取作品、评论、搜索历史等账号数据；坚持最小授权，发布前必须人工确认。
 - 登录态以 `auth login --complete` 返回的 `expires_at` 为准（v1.0.12 实测约 6 小时）。
 
+## 凭据与登录态
+
+登录态由 `douyin-open-cli` 自管（`~/.config/douyin-open-cli/`），不在项目内；不要把 token 写入仓库。规范见 [docs/credentials.md](../../docs/credentials.md)。
+
 ## 生命周期
 
 | 阶段 | 命令 | 成功判据 | 失败时 |

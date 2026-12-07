@@ -13,6 +13,10 @@ version: 1.4.1
 - 依赖 **xiaohongshu-mcp（第三方开源）** 或薯格（第三方商业），**均非小红书官方接口**。
 - 风险：账号风控、Cookie 失效、接口变更、内容合规；发布内容与账号安全由用户负责。
 
+## 凭据与登录态
+
+Cookie 与 token **不入库**，放用户级目录 `~/.v2creator/credentials/xhs-cookies.json`（或 `$V2CREATOR_CREDENTIALS_DIR`），启动 MCP 时用 `COOKIES_PATH` 指向它。规范见 [docs/credentials.md](../../docs/credentials.md)。
+
 ## 生命周期
 
 | 阶段 | 命令 | 成功判据 | 失败时 |

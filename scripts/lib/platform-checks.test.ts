@@ -69,6 +69,20 @@ test("wechat: credentials from project .env count as installed", async () => {
   assert.match(result.detail, /\.v2creator\/\.env/);
 });
 
+test("wechat: credentials from the secure credential dir are preferred", async () => {
+  const result = await checkWechat(
+    makeDeps({
+      readFile: async (file) =>
+        file === "/tmp/home/.v2creator/credentials/wechat.env"
+          ? "WECHAT_APP_ID=app\nWECHAT_APP_SECRET=secret\n"
+          : null,
+    }),
+  );
+
+  assert.equal(result.installed, true);
+  assert.match(result.detail, /\.v2creator\/credentials\/wechat\.env/);
+});
+
 test("wechat: missing credentials are not installed", async () => {
   const result = await checkWechat(makeDeps());
 
