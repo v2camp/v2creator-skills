@@ -115,7 +115,7 @@ async function compress(
   }
 }
 
-function getOutputPath(input: string, format: Format, keep: boolean, customOutput?: string): string {
+export function getOutputPath(input: string, format: Format, keep: boolean, customOutput?: string): string {
   if (customOutput) return resolve(customOutput);
   const dir = dirname(input);
   const base = basename(input, extname(input));
@@ -126,7 +126,7 @@ function getOutputPath(input: string, format: Format, keep: boolean, customOutpu
   return join(dir, `${base}${ext}`);
 }
 
-function formatSize(bytes: number): string {
+export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes}B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)}KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
@@ -163,7 +163,7 @@ async function processFile(
   };
 }
 
-function collectFiles(dir: string, recursive: boolean): string[] {
+export function collectFiles(dir: string, recursive: boolean): string[] {
   const files: string[] = [];
   const entries = readdirSync(dir, { withFileTypes: true });
   for (const entry of entries) {
@@ -190,7 +190,7 @@ Options:
   -h, --help            Show help`);
 }
 
-function parseArgs(args: string[]): Options | null {
+export function parseArgs(args: string[]): Options | null {
   const opts: Options = {
     input: "",
     format: "webp",
@@ -314,4 +314,6 @@ async function main() {
   }
 }
 
-main();
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main();
+}
