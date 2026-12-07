@@ -5,7 +5,12 @@ import path from "node:path";
 import process from "node:process";
 import test, { type TestContext } from "node:test";
 
-import { loadCredentials } from "./wechat-extend-config.ts";
+import {
+  listAccounts,
+  loadCredentials,
+  loadWechatExtendConfig,
+  resolveAccount,
+} from "./wechat-extend-config.ts";
 
 function useCwd(t: TestContext, cwd: string): void {
   const previous = process.cwd();
@@ -136,4 +141,63 @@ test("loadCredentials reports skipped incomplete sources when no complete pair e
     () => loadCredentials(),
     /Incomplete credential sources skipped:\n- process\.env missing WECHAT_APP_SECRET\n- <cwd>\/\.v2creator\/\.env missing WECHAT_APP_ID/,
   );
+});
+
+test("loadWechatExtendConfig parses scalars, quoted values, booleans and account blocks", async (t) => {
+  const root = await makeTempDir("wechat-extend-config-");
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  useCwd(t, root);
+
+  const extendPath = path.join(root, ".v2creator", "publish-wechat", "EXTEND.md");
+  await fs.mkdir(path.dirname(extendPath), { recursive: true });
+  await fs.writeFile(extendPath, `# 全局配置\ndefault_theme: grace\ndefault_color: "rose"\ndefault_publish_method: api\ndefault_author: '张三'\nneed_open_comment: 0\nonly_fans_can_comment: true\nchrome_profile_path: /tmp/profile\nignored: whatever\n\naccounts:\n  - name: 主号\n    alias: main\n    default: true\n    app_id: wx-main\n    app_secret: secret-main\n  - name: 备用号\n    alias: backup\n    app_id: wx-backup\n    app_secret: secret-backup\n    need_open_comment: 0\n`);
+
+  const config = loadWechatExtendConfig();
+
+  assert.equal(config.default_theme, "grace");
+  assert.equal(config.default_color, "rose");
+  assert.equal(config.default_author, "张三");
+  assert.equal(config.need_open_comment, 0);
+  assert.equal(config.only_fans_can_comment, 1);
+  assert.equal(config.chrome_profile_path, "/tmp/profile");
+  assert.equal((config as Record<string, unknown>).ignored, undefined);
+  assert.deepEqual(listAccounts(config), ["main", "backup"]);
+});
+
+test("resolveAccount picks explicit alias, the only account, or the default account", async (t) => {
+  const root = await makeTempDir("wechat-accounts-");
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  useCwd(t, root);
+
+  const extendPath = path.join(root, ".v2creator", "publish-wechat", "EXTEND.md");
+  await fs.mkdir(path.dirname(extendPath), { recursive: true });
+  await fs.writeFile(extendPath, `default_author: 全局作者\nneed_open_comment: 0\naccounts:\n  - name: 主号\n    alias: main\n    default: true\n    app_id: wx-main\n    app_secret: secret-main\n  - name: 备用号\n    alias: backup\n    app_id: wx-backup\n    app_secret: secret-backup\n`);
+
+  const config = loadWechatExtendConfig();
+
+  assert.equal(resolveAccount(config, "backup").app_id, "wx-backup");
+  assert.equal(resolveAccount(config, "missing").app_id, undefined);
+  assert.equal(resolveAccount(config).app_id, "wx-main");
+
+  await fs.writeFile(extendPath, `default_author: 全局作者\naccounts:\n  - name: 唯一号\n    alias: solo\n    app_id: wx-solo\n`);
+  const single = loadWechatExtendConfig();
+  assert.equal(resolveAccount(single).app_id, "wx-solo");
+});
+
+test("resolveAccount layers account values over globals with defaults for missing fields", () => {
+  const noAccounts = resolveAccount({ default_author: "全局作者", need_open_comment: 0 });
+  assert.equal(noAccounts.default_author, "全局作者");
+  assert.equal(noAccounts.need_open_comment, 0);
+  assert.equal(noAccounts.only_fans_can_comment, 0);
+  assert.equal(noAccounts.name, undefined);
+
+  const layered = resolveAccount({
+    default_author: "全局作者",
+    default_publish_method: "api",
+    accounts: [{ name: "主号", alias: "main", default_author: "账号作者", app_id: "wx" }],
+  });
+  assert.equal(layered.default_author, "账号作者");
+  assert.equal(layered.default_publish_method, "api");
+  assert.equal(layered.need_open_comment, 1);
+  assert.equal(layered.app_id, "wx");
 });
