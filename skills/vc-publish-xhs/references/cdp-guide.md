@@ -83,7 +83,7 @@ scripts/
 ### 预览模式（默认）
 
 ```bash
-cd scripts && npx -y bun xhs-post.ts note \
+cd scripts && npx -y bun xhs-post.ts \
   --title "笔记标题" \
   --caption "正文内容" \
   --image ./img1.png --image ./img2.png \
@@ -95,7 +95,7 @@ cd scripts && npx -y bun xhs-post.ts note \
 ### 直接发布模式
 
 ```bash
-cd scripts && npx -y bun xhs-post.ts note \
+cd scripts && npx -y bun xhs-post.ts \
   --title "笔记标题" \
   --caption-file caption.md \
   --image ./img1.png --image ./img2.png \
@@ -108,7 +108,7 @@ cd scripts && npx -y bun xhs-post.ts note \
 ### 从文件读取正文
 
 ```bash
-cd scripts && npx -y bun xhs-post.ts note \
+cd scripts && npx -y bun xhs-post.ts \
   --title "笔记标题" \
   --caption-file ./caption.md \
   --image ./cover.png
@@ -117,7 +117,7 @@ cd scripts && npx -y bun xhs-post.ts note \
 ### 自定义 Chrome Profile
 
 ```bash
-cd scripts && npx -y bun xhs-post.ts note \
+cd scripts && npx -y bun xhs-post.ts \
   --title "笔记标题" \
   --image ./img.png \
   --profile ~/.config/v2creator/chrome-profile

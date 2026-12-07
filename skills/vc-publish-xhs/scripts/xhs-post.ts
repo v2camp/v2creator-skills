@@ -1,13 +1,12 @@
 import fs from 'node:fs';
 import { mkdir } from 'node:fs/promises';
-import { spawnSync } from 'node:child_process';
 import process from 'node:process';
-import path from 'node:path';
 
 import {
   CHROME_CANDIDATES_FULL,
   CdpConnection,
   copyImageToClipboard,
+  findChromeExecutable,
   findExistingChromeDebugPort,
   getDefaultProfileDir,
   gracefulKillChrome,
@@ -16,7 +15,6 @@ import {
   pasteFromClipboard,
   sleep,
   waitForChromeDebugPort,
-  getScriptDir,
 } from './xhs-utils.js';
 
 const XHS_PUBLISH_URL = 'https://creator.xiaohongshu.com/publish/publish';
@@ -602,42 +600,34 @@ function printUsage(): never {
   console.log(`Publish to Xiaohongshu (小红书) using real Chrome browser
 
 Usage:
-  ./vc-run vc-publish-xhs note [options]
+  ./vc-run vc-publish-xhs xhs-post [options]
 
 Options:
   --title <text>       Note title
   --caption <text>     Note body text (or use --caption-file)
   --caption-file <path> Read caption from file
   --image <path>       Add image (can be repeated, max 9)
-  --tag <text>          Add topic tag (can be repeated, max 5)
+  --tag <text>          Add topic tag (can be repeated, max 10)
   --publish             Actually publish (default: preview only)
   --profile <dir>      Chrome profile directory
-  --check               Run environment verification
+  --check               Check Chrome availability
   --help                Show this help
 
 Examples:
-  ./vc-run vc-publish-xhs note --title "标题" --caption "正文" --image ./img1.png --image ./img2.png
-  ./vc-run vc-publish-xhs note --title "标题" --caption-file caption.md --image ./img.png --publish
+  ./vc-run vc-publish-xhs xhs-post --title "标题" --caption "正文" --image ./img1.png --image ./img2.png
+  ./vc-run vc-publish-xhs xhs-post --title "标题" --caption-file caption.md --image ./img.png --publish
 `);
   process.exit(0);
 }
 
 function runCheck(): void {
-  const checkScript = path.join(getScriptDir(), 'check-paste-permissions.ts');
-  if (fs.existsSync(checkScript)) {
-    console.log('[xhs-post] Running environment check...');
-    const result = spawnSync('npx', ['-y', 'bun', checkScript], { stdio: 'inherit' });
-    process.exit(result.status ?? 0);
-  } else {
-    console.log('[xhs-post] Environment check not available. Checking Chrome...');
-    const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-    if (fs.existsSync(chromePath)) {
-      console.log(`[xhs-post] Chrome found: ${chromePath}`);
-    } else {
-      console.error('[xhs-post] Chrome not found. Install Google Chrome.');
-      process.exit(1);
-    }
+  const chromePath = findChromeExecutable(CHROME_CANDIDATES_FULL);
+  if (!chromePath) {
+    console.error('[xhs-post] Chrome not found. Install Google Chrome or set XHS_BROWSER_CHROME_PATH.');
+    process.exit(1);
   }
+  console.log(`[xhs-post] Chrome found: ${chromePath}`);
+  process.exit(0);
 }
 
 async function main(): Promise<void> {
@@ -675,6 +665,11 @@ async function main(): Promise<void> {
   // Read caption from file if specified
   if (captionFile) {
     caption = fs.readFileSync(captionFile, 'utf-8');
+  }
+
+  if (tags.length > 10) {
+    console.warn(`[xhs-post] Only the first 10 tags are kept (got ${tags.length}).`);
+    tags.length = 10;
   }
 
   if (!title && !caption && images.length === 0) {

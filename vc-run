@@ -23,13 +23,17 @@ if [ ! -f "$SCRIPT_PATH" ]; then
   exit 1
 fi
 
-# Check for bun runtime
+# Pick a runtime: bun > local tsx > npx bun (non-interactive fallback)
 if command -v bun >/dev/null 2>&1; then
-  RUNNER="bun"
+  RUNNER=(bun)
+elif [ -x "$DIR/node_modules/.bin/tsx" ]; then
+  RUNNER=("$DIR/node_modules/.bin/tsx")
+elif command -v npx >/dev/null 2>&1; then
+  RUNNER=(npx -y bun)
 else
-  # Use npx bun if local bun is not found
-  RUNNER="npx bun"
+  echo "Error: no TypeScript runtime found. Install bun, or run npm install for tsx."
+  exit 1
 fi
 
 # Execute the script
-$RUNNER "$SCRIPT_PATH" "$@"
+"${RUNNER[@]}" "$SCRIPT_PATH" "$@"

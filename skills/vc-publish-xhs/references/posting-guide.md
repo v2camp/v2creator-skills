@@ -20,7 +20,7 @@ Profile path (macOS): `~/Library/Application Support/v2creator/chrome-profile`
 
 ```bash
 cd /path/to/skills/vc-publish-xhs/scripts
-npx -y bun xhs-post.ts note \
+npx -y bun xhs-post.ts \
   --title "标题" \
   --caption "正文" \
   --image ./img1.png --image ./img2.png \

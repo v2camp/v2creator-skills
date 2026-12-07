@@ -571,8 +571,11 @@ function parseArgs(argv: string[]): CliArgs {
       args.citeStatus = false;
     } else if (arg === "--dry-run") {
       args.dryRun = true;
-    } else if (arg.startsWith("--") && argv[i + 1] && !argv[i + 1]!.startsWith("-")) {
-      i++;
+    } else if (arg.startsWith("--")) {
+      const next = argv[i + 1];
+      const hasValue = next !== undefined && !next.startsWith("-");
+      console.error(`[wechat-api] Warning: unknown option ${arg}${hasValue ? ` (value ignored: ${next})` : ""}`);
+      if (hasValue) i++;
     } else if (!arg.startsWith("-")) {
       args.filePath = arg;
     }

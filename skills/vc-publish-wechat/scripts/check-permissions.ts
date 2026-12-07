@@ -176,15 +176,6 @@ async function checkPasteKeystroke(): Promise<void> {
   }
 }
 
-async function checkBun(): Promise<void> {
-  const result = spawnSync('npx', ['-y', 'bun', '--version'], { stdio: 'pipe', timeout: 30_000 });
-  if (result.status === 0) {
-    log('Bun runtime', true, `v${result.stdout?.toString().trim()}`);
-  } else {
-    log('Bun runtime', false, 'Cannot run bun. Install: brew install oven-sh/bun/bun (macOS) or npm install -g bun');
-  }
-}
-
 async function checkApiCredentials(): Promise<void> {
   const cwd = process.cwd();
   const projectEnv = path.join(cwd, '.v2creator', '.env');
@@ -225,7 +216,6 @@ async function main(): Promise<void> {
 
   await checkChrome();
   await checkProfileIsolation();
-  await checkBun();
   await checkAccessibility();
   await checkClipboardCopy();
   await checkPasteKeystroke();

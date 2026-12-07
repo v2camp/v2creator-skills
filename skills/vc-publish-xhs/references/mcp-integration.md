@@ -97,13 +97,19 @@ xiaohongshu-mcp 共提供 **13 个工具**，涵盖发布、账号管理、内�
 
 ```typescript
 interface PublishContentParams {
-  title: string;           // 笔记标题，建议 20 字以内，必需
-  content: string;         // 正文内容，纯文本，最多 1000 字，必需
-  images: string[];        // 图片路径数组，本地绝对路径，1-9 张，必需
-  tags?: string[];         // 话题标签数组，不带 # 号，最多 10 个，可选
-  location?: string;       // 位置标签，可选
-  is_private?: boolean;    // 是否设为私密，默认 false，可选
-  cover_index?: number;    // 封面图片索引（0-based），默认 0，可选
+  title: string;            // 笔记标题，建议 20 字以内，必需
+  content: string;          // 正文内容，纯文本，最多 1000 字，必需
+  images: string[];         // 图片路径数组，本地绝对路径或 HTTP 链接，1-9 张，必需
+  tags?: string[];          // 话题标签数组，不带 # 号，最多 10 个，可选
+  location?: string;        // 位置标签，可选
+  cover_index?: number;     // 封面图片索引（0-based），默认 0，可选
+  // 以下为新版 xiaohongshu-mcp 扩展参数，连接后以 tools/list 为准
+  at_users?: string[];      // @用户，支持「昵称」「昵称|user_id」「user_id」三种写法
+  schedule_at?: string;     // 定时发布时间，ISO8601，1 小时～14 天内
+  is_original?: boolean;    // 是否声明原创，默认 false
+  visibility?: string;      // 可见范围：公开可见（默认）/ 仅自己可见 / 仅互关好友可见
+  products?: string[];      // 带货商品关键词，用于绑定商品
+  is_private?: boolean;     // 旧版参数：是否仅自己可见，默认 false
 }
 ```
 
@@ -113,11 +119,17 @@ interface PublishContentParams {
 |------|------|------|------|
 | `title` | string | ✅ | 笔记标题，建议 20 字以内 |
 | `content` | string | ✅ | 正文内容，支持纯文本，最多 1000 字 |
-| `images` | string[] | ✅ | 图片路径数组，本地绝对路径，1-9 张，支持 JPG/PNG/WebP |
+| `images` | string[] | ✅ | 图片路径数组，本地绝对路径或 HTTP 链接，1-9 张，支持 JPG/PNG/WebP |
 | `tags` | string[] | ❌ | 话题标签数组，不带 `#` 号，最多 10 个 |
 | `location` | string | ❌ | 位置标签，如"北京"、"上海" |
-| `is_private` | boolean | ❌ | 是否设为仅自己可见，默认 false |
 | `cover_index` | number | ❌ | 封面图片索引（从 0 开始），默认 0（第一张图） |
+| `at_users` | string[] | ❌ | @ 用户；插入在正文之后、话题之前。纯 user_id 会按搜索命中第一个候选，昵称需与联想列表完全一致 |
+| `schedule_at` | string | ❌ | 定时发布时间（ISO8601），可选范围 1 小时～14 天内 |
+| `is_original` | boolean | ❌ | 是否声明原创，默认不声明 |
+| `visibility` | string | ❌ | 可见范围：公开可见（默认）/ 仅自己可见 / 仅互关好友可见 |
+| `products` | string[] | ❌ | 带货商品关键词，用于绑定商品 |
+
+> **版本差异**：`at_users` / `schedule_at` / `is_original` / `visibility` / `products` 为 xpzouying/xiaohongshu-mcp 较新版本新增。旧版（如 2026-06-12）只支持前 7 个参数；调用前用 `tools/list` 确认实际 Schema，不确定时先 `--dry-run`（若服务支持）或只传通用参数。
 
 ### 返回值
 
@@ -171,6 +183,23 @@ http://localhost:18060/mcp
 | 环境变量 | 说明 | 默认值 |
 |----------|------|--------|
 | `XIAOHONGSHU_MCP_URL` | MCP 服务地址 | `http://localhost:18060/mcp` |
+
+---
+
+## 薯格 MCP 桌面端（可选增强）
+
+除开源 `xiaohongshu-mcp` 外，**薯格快报**桌面端（https://www.tendxixi.site/ ，Windows v1.2.16 / 2026-11-29）也提供 MCP 接入，定位为"写文 + 配图 + 合规预审 + 定时发布"一体化：
+
+| 能力 | 说明 |
+|------|------|
+| 合规预审 | 按小红写作规范扫描标题/正文，提示 AI 味与常见违禁表述 |
+| 定时发布 | 一句话排期（如「明晚 20:00 发到主号」），到点自动发出 |
+| 两级权限 | 「仅存草稿」安全试用与正式发布分离，密钥可随时吊销 |
+| 本机执行 | 登录态与发帖均在本地桌面端完成，不上传账号凭证 |
+| 云端写作规则 | 口吻、禁区词、固定话题一次沉淀，跨 AI 助手复用 |
+
+**适用**：需要定时排期、发前合规预审、多 AI 助手共享写作规则时。
+**注意**：这是第三方商业工具（按条计费），非小红书官方；账号授权与积分消耗由用户自行决定。接入方式以桌面端「生成密钥 → 加入 MCP 客户端」引导为准，不在此维护具体工具名。
 
 ---
 

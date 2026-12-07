@@ -1,5 +1,37 @@
 # 更新日志
 
+## 3.7.1 - 2026-12-07
+
+### 修复（发布 skill 审查反馈）
+
+- **`vc-publish-xhs`**
+  - help 命令名 `note` → `xhs-post`，与真实脚本一致；`cdp-guide.md` / `posting-guide.md` 同步去掉多余 `note` 参数
+  - 删除未实现的 EXTEND.md 配置承诺（`DEFAULT_TAGS` / `DEFAULT_LOCATION` / `DRAFT_MODE`），只保留真实支持的环境变量
+  - `--check` 不再引用不存在的 `check-paste-permissions.ts`，改为复用 `findChromeExecutable` 并在检查后退出
+  - `--tag` 上限统一为 10，超出截断并提示
+- **`vc-publish-wechat`**
+  - `wechat-api` 遇到未知 `--foo` 参数时输出 warning，不再静默吞掉 value
+  - `check-permissions` 移除过时的 bun 检查（运行器已支持 tsx）
+- **`vc-run`**
+  - 运行时选择改为 bun → 本地 tsx → `npx -y bun`，无 bun 时不再卡在交互确认
+- **`vc-publish-douyin`**
+  - 发布流程新增「命令校正」步骤，首次使用先读 `-h`，避免文档 flag 与版本不符
+- **测试**
+  - 新增 `scripts/lib/publish-skills.test.ts`（19 项），覆盖 frontmatter、文档链接、wechat dry-run 与参数校验、xhs help/check/配置一致性、vc-run 运行时、feishu 子命令、douyin URL
+
+## 3.7.0 - 2026-12-07
+
+### 新增
+
+- **新 skill `vc-publish-feishu`**（v1.0.0）：发布到飞书知识库 / 云文档。优先 `lark-cli` Shortcuts（`docs +create --doc-format markdown`、`docs +media-insert`、`wiki +node-list` / `+move`），降级 `larksuiteoapi/lark-mcp`；含落点选择、图片占位补图、返回值解析与 EXTEND.md 配置。
+- **新 skill `vc-publish-douyin`**（v1.0.0）：通过抖音开放平台 2026-12-03 上线的官方 `douyin-open-cli` 投稿到个人账号。含官方安装脚本、非阻塞扫码（`auth login --begin/--complete`）、视频/封面上传、`--dry-run` → 用户确认 → `--yes` 硬闸门。明确不使用模拟点击类灰色自动化。
+
+### 变更
+
+- **`vc-publish-xhs` 1.2.0 → 1.3.0**：MCP 参数补齐新版 `at_users` / `schedule_at` / `is_original` / `visibility` / `products`，标注版本差异；新增薯格 MCP 桌面端（合规预审 + 定时排期 + 两级权限）作为可选增强。
+- **`vc-publish-wechat` 1.56.1 → 1.57.0**：新增「MCP 优先」路径与 `references/mcp-integration.md`，覆盖 gzh-mcp / wechat-mp-mcp-server / wechatmp-publish-mcp / redcao-mcp；强化「创建草稿 → 人工确认 → 发布」闸门，保留 API / CDP 降级。
+- **文档同步**：`README.md`、`skills/README.md`、仓库根 `AGENTS.md` 的发布 skill 清单与触发词；skill 总数 15 → 17。
+
 ## 3.6.0 - 2026-09-25
 
 ### 新增（vc-writer 写作能力升级）

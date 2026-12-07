@@ -20,7 +20,7 @@
 ## v2creator-skills 结构
 
 ```
-skills/          # 14 个 Skill（每个包含 SKILL.md、scripts/、references/）
+skills/          # 17 个 Skill（每个包含 SKILL.md、scripts/、references/）
 packages/        # 共享 TypeScript 库（vc-chrome-cdp、vc-md）
 docs/            # 指南：Chrome 配置、发布、图片生成策略、IDE 兼容性等
 .githooks/       # Git hooks（npm install 时自动安装）
