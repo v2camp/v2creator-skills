@@ -1,6 +1,6 @@
 {
-  "lockfileVersion": 1,
-  "configVersion": 0,
+  "lockfileVersion": 2,
+  "configVersion": 1,
   "workspaces": {
     "": {
       "name": "publish-xhs-scripts",
@@ -10,6 +10,6 @@
     },
   },
   "packages": {
-    "vc-chrome-cdp": ["/vc-chrome-cdp@file:vendor/vc-chrome-cdp", {}],
+    "vc-chrome-cdp": ["vc-chrome-cdp@file:vendor/vc-chrome-cdp", {}],
   }
 }
