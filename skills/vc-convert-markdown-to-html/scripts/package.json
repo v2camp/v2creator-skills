@@ -1,0 +1,8 @@
+{
+  "name": "convert-markdown-to-html-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "vc-md": "file:./vendor/vc-md"
+  }
+}

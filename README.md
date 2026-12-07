@@ -12,12 +12,12 @@ AI 驱动的内容创作工具箱，专为小红书和微信公众号打造。�
 
 | 阶段 | 能力 | 核心 Skill |
 |------|------|-----------|
-| 🔍 选题 | 竞品内容分析、热点挖掘 | `sc-content-mining` |
-| ✍️ 写作 | 大纲+草稿、口吻规格、四层写作质检 | `sc-writer` |
-| 🎨 配图 | 封面图、文章插画、小红书信息图（免费生图） | `sc-web-ai`、`sc-cover-image`、`sc-article-illustrator`、`sc-xhs-images` |
-| ✅ 审核 | 合规检查、事实核查、图片压缩 | `sc-content-review`、`sc-compress-image`、`sc-format-markdown` |
-| 🚀 发布 | 一键发布到公众号/小红书 | `sc-publish-wechat`、`sc-publish-xhs` |
-| 🎬 全流程 | 全自动流水线编排 | `sc-pipeline` |
+| 🔍 选题 | 竞品内容分析、热点挖掘 | `vc-content-mining` |
+| ✍️ 写作 | 大纲+草稿、口吻规格、四层写作质检 | `vc-writer` |
+| 🎨 配图 | 封面图、文章插画、小红书信息图（免费生图） | `vc-web-ai`、`vc-cover-image`、`vc-article-illustrator`、`vc-xhs-images` |
+| ✅ 审核 | 合规检查、事实核查、图片压缩 | `vc-content-review`、`vc-compress-image`、`vc-format-markdown` |
+| 🚀 发布 | 一键发布到公众号/小红书 | `vc-publish-wechat`、`vc-publish-xhs` |
+| 🎬 全流程 | 全自动流水线编排 | `vc-pipeline` |
 
 ---
 
@@ -88,36 +88,36 @@ v2creator-skills 的核心是 Markdown 文件 + TypeScript 脚本，**不绑定�
 
 | Skill | 用途 |
 |-------|------|
-| `sc-pipeline` | **一键全流程**：自动完成选题→写作→配图→审核→发布 |
-| `sc-writer` | 文案写作：唯一主张大纲、口吻档案、双平台草稿与写作质检 |
-| `sc-content-mining` | 内容挖掘：竞品分析、素材收集 |
+| `vc-pipeline` | **一键全流程**：自动完成选题→写作→配图→审核→发布 |
+| `vc-writer` | 文案写作：唯一主张大纲、口吻档案、双平台草稿与写作质检 |
+| `vc-content-mining` | 内容挖掘：竞品分析、素材收集 |
 
 ### 视觉创作
 
 | Skill | 用途 |
 |-------|------|
-| `sc-styles` | **统一风格库**：49 种视觉风格定义，所有配图 skill 共享 |
-| `sc-web-ai` | **免费生图**：通过浏览器操作 Gemini/ChatGPT 生图，零成本 |
-| `sc-cover-image` | 公众号封面图：2.35:1 比例，多种风格模板 |
-| `sc-article-illustrator` | 文章插画：22 种内置风格，支持批量生成 |
-| `sc-xhs-images` | 小红书信息图：11 种风格，8 种布局，爆款模板 |
-| `sc-imagine` | API 生图：支持多服务商批量生图（备选） |
+| `vc-styles` | **统一风格库**：49 种视觉风格定义，所有配图 skill 共享 |
+| `vc-web-ai` | **免费生图**：通过浏览器操作 Gemini/ChatGPT 生图，零成本 |
+| `vc-cover-image` | 公众号封面图：2.35:1 比例，多种风格模板 |
+| `vc-article-illustrator` | 文章插画：22 种内置风格，支持批量生成 |
+| `vc-xhs-images` | 小红书信息图：11 种风格，8 种布局，爆款模板 |
+| `vc-imagine` | API 生图：支持多服务商批量生图（备选） |
 
 ### 审核与优化
 
 | Skill | 用途 |
 |-------|------|
-| `sc-content-review` | 内容审核：合规检查、敏感词、事实核查 |
-| `sc-compress-image` | 图片压缩：自动转 WebP，保证加载速度 |
-| `sc-format-markdown` | Markdown 格式化：标题、列表、引用统一规范 |
-| `sc-convert-markdown-to-html` | Markdown 转公众号排版：5 套主题，代码高亮 |
+| `vc-content-review` | 内容审核：合规检查、敏感词、事实核查 |
+| `vc-compress-image` | 图片压缩：自动转 WebP，保证加载速度 |
+| `vc-format-markdown` | Markdown 格式化：标题、列表、引用统一规范 |
+| `vc-convert-markdown-to-html` | Markdown 转公众号排版：5 套主题，代码高亮 |
 
 ### 发布
 
 | Skill | 用途 |
 |-------|------|
-| `sc-publish-wechat` | 发布到微信公众号：自动粘贴排版、上传图片 |
-| `sc-publish-xhs` | 发布到小红书：创作者中心自动上传 |
+| `vc-publish-wechat` | 发布到微信公众号：自动粘贴排版、上传图片 |
+| `vc-publish-xhs` | 发布到小红书：创作者中心自动上传 |
 
 ---
 
@@ -141,7 +141,7 @@ v2creator-skills 的核心是 Markdown 文件 + TypeScript 脚本，**不绑定�
 | 特殊/创意 | 10 | 赛博朋克、乐高、宜家说明书、平铺陈列、地铁图、线框图 |
 | 漫画专用 | 5 | 日漫、清线、水墨、写实、粉笔 |
 
-浏览完整风格目录和示例提示词：[sc-styles/references/catalog.md](skills/sc-styles/references/catalog.md)
+浏览完整风格目录和示例提示词：[vc-styles/references/catalog.md](skills/vc-styles/references/catalog.md)
 
 ---
 
@@ -164,17 +164,17 @@ OPENAI_API_KEY=你的_OpenAI_API_Key
 
 ### 手动运行命令
 
-所有 Skill 都可以通过 `sc-run` 手动调用：
+所有 Skill 都可以通过 `vc-run` 手动调用：
 
 ```bash
 # 通用格式
-./sc-run <skill-name> <script-name> [参数...]
+./vc-run <skill-name> <script-name> [参数...]
 
 # 示例：API 生图
-./sc-run sc-imagine main --prompt "可爱的小猫咪" --image cat.png
+./vc-run vc-imagine main --prompt "可爱的小猫咪" --image cat.png
 
 # 示例：Markdown 转公众号排版
-./sc-run sc-convert-markdown-to-html main article.md
+./vc-run vc-convert-markdown-to-html main article.md
 ```
 
 ---
@@ -203,7 +203,7 @@ A: 目前专注于 **小红书** 和 **微信公众号** 两个平台。
 | 文档 | 说明 |
 |------|------|
 | [架构设计](#架构设计) | 三层 Skill 架构和核心设计原则 |
-| [统一风格库](skills/sc-styles/references/catalog.md) | 49 种视觉风格总目录和提示词 |
+| [统一风格库](skills/vc-styles/references/catalog.md) | 49 种视觉风格总目录和提示词 |
 | [IDE 兼容性说明](docs/ide-compatibility.md) | 各 AI IDE 支持情况和配置方法 |
 | [图片生成优先级](docs/image-generation-priority.md) | 免费网页生图 / API 生图的选择策略 |
 | [快速上手](docs/quickstart.md) | 更详细的安装和配置教程 |
@@ -223,24 +223,24 @@ A: 目前专注于 **小红书** 和 **微信公众号** 两个平台。
 
 | 层级 | 模式 | 职责 | 代表 Skill |
 |------|------|------|-----------|
-| **共享资产层** | Tool Wrapper | 提供知识规范和共享资源，不直接生成内容 | `sc-styles` |
-| **能力引擎层** | Generator | 封装具体能力（生图、转码、压缩），输出稳定结果 | `sc-web-ai`、`sc-imagine`、`sc-compress-image`、`sc-convert-markdown-to-html` |
-| **工作流层** | Pipeline | 编排多步骤流程，带硬门槛防止跳步 | `sc-pipeline`、`sc-cover-image`、`sc-article-illustrator`、`sc-xhs-images`、`sc-publish-*` |
+| **共享资产层** | Tool Wrapper | 提供知识规范和共享资源，不直接生成内容 | `vc-styles` |
+| **能力引擎层** | Generator | 封装具体能力（生图、转码、压缩），输出稳定结果 | `vc-web-ai`、`vc-imagine`、`vc-compress-image`、`vc-convert-markdown-to-html` |
+| **工作流层** | Pipeline | 编排多步骤流程，带硬门槛防止跳步 | `vc-pipeline`、`vc-cover-image`、`vc-article-illustrator`、`vc-xhs-images`、`vc-publish-*` |
 
 ### 核心设计原则
 
-1. **单一数据源**：风格定义集中在 `sc-styles`，所有上层 Skill 引用同一套定义，避免重复维护导致不一致
+1. **单一数据源**：风格定义集中在 `vc-styles`，所有上层 Skill 引用同一套定义，避免重复维护导致不一致
 2. **渐进式加载**：每个 SKILL.md 只做"索引 + 执行协议"，具体规范和模板放在 `references/` 按需加载，不浪费上下文
-3. **零破坏性扩展**：新增风格只需在 `sc-styles/references/styles/` 加一个 .md 文件，所有生图 Skill 自动可用
+3. **零破坏性扩展**：新增风格只需在 `vc-styles/references/styles/` 加一个 .md 文件，所有生图 Skill 自动可用
 4. **硬门槛机制**：Pipeline 类型 Skill 在关键节点设置检查点（如内容审核、图片压缩），不通过不进入下一步
 
 ### 文件组织约定
 
 ```
-skills/sc-{name}/
+skills/vc-{name}/
 ├── SKILL.md              # 入口：索引 + 执行协议（必需，保持精简）
 ├── references/           # 参考资料：规范、检查清单、风格指南（按需加载）
-│   └── styles/           # 风格定义（仅 sc-styles 有）
+│   └── styles/           # 风格定义（仅 vc-styles 有）
 ├── assets/               # 静态资源：模板、示例
 └── scripts/              # 可执行脚本（确定性操作）
 ```

@@ -1,0 +1,11 @@
+{
+  "name": "publish-wechat-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@jsquash/webp": "^1.5.0",
+    "vc-chrome-cdp": "file:./vendor/vc-chrome-cdp",
+    "vc-md": "file:./vendor/vc-md",
+    "jimp": "^1.6.0"
+  }
+}

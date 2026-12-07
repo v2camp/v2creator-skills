@@ -4,8 +4,8 @@
 
 | 优先级 | 引擎 | Skill | 适用场景 | 优点 | 缺点 |
 |--------|------|-------|---------|------|------|
-| **1（首选）** | 网页 AI | `sc-web-ai` | 大多数场景，无 API Key 时 | 免费、无需 Key、效果好（Nano Banana/DALL-E） | 需要浏览器已登录 |
-| **2（次选）** | 官方 API | `sc-imagine` | 批量生成、需要稳定输出、有 API Key 时 | 速度快、可批量、稳定 | 需要 API Key、有成本 |
+| **1（首选）** | 网页 AI | `vc-web-ai` | 大多数场景，无 API Key 时 | 免费、无需 Key、效果好（Nano Banana/DALL-E） | 需要浏览器已登录 |
+| **2（次选）** | 官方 API | `vc-imagine` | 批量生成、需要稳定输出、有 API Key 时 | 速度快、可批量、稳定 | 需要 API Key、有成本 |
 
 ---
 
@@ -15,13 +15,13 @@
 开始生图
     ↓
 检查用户是否在 IDE 浏览器中打开并登录了 Gemini/ChatGPT？
-    ├─ 是 → 使用 sc-web-ai（网页生图）
+    ├─ 是 → 使用 vc-web-ai（网页生图）
     │       ↳ 优先 Gemini Nano Banana（中文提示词也可）
     │       ↳ 备选 ChatGPT DALL-E
     │       ↳ 图片下载到本地后继续流程
     │
     └─ 否 → 检查是否有可用的 API Key？
-            ├─ 有 → 使用 sc-imagine（API 生图）
+            ├─ 有 → 使用 vc-imagine（API 生图）
             │       ↳ 自动选择优先级：Google → OpenAI → Azure → OpenRouter → Replicate → Seedream → MiniMax → Jimeng
             │       ↳ 用户可通过 --provider dashscope 主动指定使用
             │
@@ -34,7 +34,7 @@
 
 ## 各引擎使用建议
 
-### sc-web-ai（网页 AI，首选）
+### vc-web-ai（网页 AI，首选）
 
 **适用场景：**
 - 单张或少量图片生成
@@ -54,7 +54,7 @@
 
 ---
 
-### sc-imagine（官方 API，次选）
+### vc-imagine（官方 API，次选）
 
 **适用场景：**
 - 批量生成多张图片
@@ -86,10 +86,10 @@
 
 | Skill | 图片生成方式 | 遵循优先级 |
 |-------|-------------|-----------|
-| `sc-xhs-images` | 小红书信息图 | ✅ 先 web-ai，失败/批量再 API |
-| `sc-cover-image` | 封面图 | ✅ 先 web-ai，需要特定尺寸时 API |
-| `sc-article-illustrator` | 文章插画 | ✅ 先 web-ai，批量/风格参考时 API |
-| `sc-pipeline` | 流水线编排 | ✅ 统一按此优先级调度 |
+| `vc-xhs-images` | 小红书信息图 | ✅ 先 web-ai，失败/批量再 API |
+| `vc-cover-image` | 封面图 | ✅ 先 web-ai，需要特定尺寸时 API |
+| `vc-article-illustrator` | 文章插画 | ✅ 先 web-ai，批量/风格参考时 API |
+| `vc-pipeline` | 流水线编排 | ✅ 统一按此优先级调度 |
 
 ---
 
@@ -99,11 +99,11 @@
 
 1. **第一步：检查 web-ai 可用性**
    - 调用 `browser_tabs` 查看是否有 Gemini/ChatGPT 标签页
-   - 如果有且已登录，优先使用 sc-web-ai
+   - 如果有且已登录，优先使用 vc-web-ai
    - 如果没有，提示用户："请在 IDE 浏览器中打开 gemini.google.com 并登录，我可以帮你免费生图"
 
 2. **第二步：如果 web-ai 不可用，使用 API**
-   - 调用 sc-imagine
+   - 调用 vc-imagine
    - 自动检测可用的 API Key
    - 按优先级选择 provider
    - 如果没有任何 Key，提示用户配置
@@ -111,4 +111,4 @@
 3. **禁止行为**
    - 不要默认使用混元 DashScope
    - 不要一开始就让用户配置 API Key（先推荐免费的网页方式）
-   - 不要自己写反向工程代码调用 Web 私有 API（已删除 sc-gemini-web）
+   - 不要自己写反向工程代码调用 Web 私有 API（已删除 vc-gemini-web）

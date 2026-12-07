@@ -80,8 +80,8 @@ git pull origin develop
 git checkout -b feature/add-new-skill
 
 # ... 进行提交 ...
-git commit -m "feat(sc-new-skill): initial implementation"
-git commit -m "feat(sc-new-skill): add tests"
+git commit -m "feat(vc-new-skill): initial implementation"
+git commit -m "feat(vc-new-skill): add tests"
 git push origin feature/add-new-skill
 
 # 在 GitHub 上创建 PR
@@ -153,7 +153,7 @@ git checkout -b hotfix/security-vulnerability main
 
 # 修复 bug
 git add .
-git commit -m "fix(sc-skill-name): critical security fix"
+git commit -m "fix(vc-skill-name): critical security fix"
 
 # 充分测试
 npm test
@@ -189,10 +189,10 @@ git pull origin develop
 git checkout -b feature/add-cover-style
 
 # 3. 实现功能
-# ... 编辑 sc-cover-image skill ...
-git add skills/sc-cover-image/
-git commit -m "feat(sc-cover-image): add watercolor style"
-git commit -m "test(sc-cover-image): add watercolor style tests"
+# ... 编辑 vc-cover-image skill ...
+git add skills/vc-cover-image/
+git commit -m "feat(vc-cover-image): add watercolor style"
+git commit -m "test(vc-cover-image): add watercolor style tests"
 
 # 4. 推送到 GitHub
 git push origin feature/add-cover-style
@@ -232,9 +232,9 @@ node scripts/verify-version-sync.mjs
 # Proposed version: v3.1.0
 # 
 # Changes grouped:
-#   sc-cover-image:
+#   vc-cover-image:
 #     - feat: add watercolor style
-#   sc-publish-xhs:
+#   vc-publish-xhs:
 #     - fix: handle special characters
 #   project:
 #     - docs: update README.md
@@ -242,9 +242,9 @@ node scripts/verify-version-sync.mjs
 # Changelog preview (zh):
 #   ## 3.1.0 - 2026-05-13
 #   ### 新功能
-#   - 为 sc-cover-image 添加水彩风格
+#   - 为 vc-cover-image 添加水彩风格
 #   ### 修复
-#   - 修复 sc-publish-xhs 中特殊字符处理
+#   - 修复 vc-publish-xhs 中特殊字符处理
 
 # 4. 执行发布
 /release-skills
@@ -290,8 +290,8 @@ git push origin --delete release/3.1.0
 git checkout -b hotfix/fix-wechat-auth main
 
 # 2. 进行关键修复
-# ... 编辑 sc-publish-wechat skill ...
-git commit -m "fix(sc-publish-wechat): fix authentication token expiry"
+# ... 编辑 vc-publish-wechat skill ...
+git commit -m "fix(vc-publish-wechat): fix authentication token expiry"
 
 # 3. 充分测试
 npm test
@@ -360,10 +360,10 @@ git push origin --delete hotfix/fix-wechat-auth
 
 **示例**：
 ```bash
-git commit -m "feat(sc-cover-image): add watercolor and minimalist styles"
-git commit -m "fix(sc-publish-xhs): handle special characters in hashtags"
+git commit -m "feat(vc-cover-image): add watercolor and minimalist styles"
+git commit -m "fix(vc-publish-xhs): handle special characters in hashtags"
 git commit -m "docs(project): update architecture documentation"
-git commit -m "refactor(sc-imagine): improve prompt generation logic"
+git commit -m "refactor(vc-imagine): improve prompt generation logic"
 ```
 
 ### 合并提交

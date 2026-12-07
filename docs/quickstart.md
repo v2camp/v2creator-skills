@@ -41,7 +41,7 @@ v3.4.0 之后最推荐的方式，不需要任何 API Key：
 
 （备选）也可以登录 https://chatgpt.com/ 使用 DALL-E 生图。
 
-完成后，`sc-web-ai`、`sc-cover-image`、`sc-article-illustrator`、`sc-xhs-images`、`sc-pipeline` 等视觉 skill 会优先使用网页版免费生图，效果绝佳且完全免费。
+完成后，`vc-web-ai`、`vc-cover-image`、`vc-article-illustrator`、`vc-xhs-images`、`vc-pipeline` 等视觉 skill 会优先使用网页版免费生图，效果绝佳且完全免费。
 
 > 详细策略：[image-generation-priority.md](image-generation-priority.md)
 
@@ -49,7 +49,7 @@ v3.4.0 之后最推荐的方式，不需要任何 API Key：
 
 ## 第四步：配置 API Key（可选，用于批量生成）
 
-如果你需要批量生成或更稳定的服务，可以配置 `sc-imagine` 的 API Key。
+如果你需要批量生成或更稳定的服务，可以配置 `vc-imagine` 的 API Key。
 
 **推荐：Google（免费额度最多）**
 
@@ -78,13 +78,13 @@ EOF
 ```
 帮我生成一张可爱的小猫咪图片，水彩风格
 ```
-AI 会自动使用 `sc-web-ai` 通过 IDE 浏览器操作 Gemini 免费生图。
+AI 会自动使用 `vc-web-ai` 通过 IDE 浏览器操作 Gemini 免费生图。
 
 ### 选项 B：API 图像生成（需要 API Key）
 
 ```bash
 # 在任意目录下运行
-./sc-run sc-imagine main "a serene mountain lake at sunset"
+./vc-run vc-imagine main "a serene mountain lake at sunset"
 ```
 
 首次运行会触发偏好设置对话（选择默认 provider、模型、质量），配置保存后下次直接执行。
@@ -93,17 +93,17 @@ AI 会自动使用 `sc-web-ai` 通过 IDE 浏览器操作 Gemini 免费生图。
 
 ```bash
 # 格式化一篇 Markdown 文章
-./sc-run sc-format-markdown main article.md
+./vc-run vc-format-markdown main article.md
 ```
 
 ### 选项 D：一键双平台流水线（推荐完整流程）
 
 ```bash
 # 从内容源一键生成并发布到微信公众号
-# 对话中告诉 AI："用 sc-pipeline 跑一篇微信文章，从这篇博客挖选题"
+# 对话中告诉 AI："用 vc-pipeline 跑一篇微信文章，从这篇博客挖选题"
 
 # 或指定平台
-# 对话中告诉 AI："启动 sc-pipeline，目标平台 xhs（小红书）"
+# 对话中告诉 AI："启动 vc-pipeline，目标平台 xhs（小红书）"
 # 对话中告诉 AI："双平台发布，先公众号再小红书"
 ```
 
@@ -136,10 +136,10 @@ TRAE IDE 启动时会自动扫描项目 `.agents/skills/` 目录下的所有 ski
 
 ```bash
 # 创建项目的符号链接到全局 skills 目录
-ln -sf /path/to/v2creator-skills/skills/sc-<skill-name> ~/.trae/skills/sc-<skill-name>
+ln -sf /path/to/v2creator-skills/skills/vc-<skill-name> ~/.trae/skills/vc-<skill-name>
 
-# 示例：以 sc-imagine 为例
-ln -sf /path/to/v2creator-skills/skills/sc-imagine ~/.trae/skills/sc-imagine
+# 示例：以 vc-imagine 为例
+ln -sf /path/to/v2creator-skills/skills/vc-imagine ~/.trae/skills/vc-imagine
 
 # 对其他开发中的 skill 重复上述操作
 ```

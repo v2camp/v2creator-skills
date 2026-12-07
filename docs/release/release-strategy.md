@@ -151,13 +151,13 @@ git branch -d release/x.y.z
 - `style`：格式（从更新日志中排除）
 
 **范围**（可选但推荐）：
-- Skill 名称（例如 `sc-cover-image`、`sc-publish-xhs`）
+- Skill 名称（例如 `vc-cover-image`、`vc-publish-xhs`）
 - `project` 用于根级别的更改
 
 **提交示例**：
 ```bash
-git commit -m "feat(sc-cover-image): add watercolor style"
-git commit -m "fix(sc-publish-xhs): handle special characters in hashtags"
+git commit -m "feat(vc-cover-image): add watercolor style"
+git commit -m "fix(vc-publish-xhs): handle special characters in hashtags"
 git commit -m "refactor(project): move release scripts to ops/"
 ```
 
@@ -170,12 +170,12 @@ git commit -m "refactor(project): move release scripts to ops/"
 ## 3.1.0 - 2026-05-13
 
 ### Features
-- Add watercolor style to sc-cover-image
+- Add watercolor style to vc-cover-image
 - Support OAuth2 authentication in api-gateway
 
 ### Fixes
-- Fix special character handling in sc-publish-xhs
-- Improve error messages in sc-imagine skill
+- Fix special character handling in vc-publish-xhs
+- Improve error messages in vc-imagine skill
 
 ### Documentation
 - Update architecture guide in README.md
@@ -186,12 +186,12 @@ git commit -m "refactor(project): move release scripts to ops/"
 ## 3.1.0 - 2026-05-13
 
 ### 新功能
-- 为 sc-cover-image 添加水彩风格
+- 为 vc-cover-image 添加水彩风格
 - 在 api-gateway 中支持 OAuth2 认证
 
 ### 修复
-- 修复 sc-publish-xhs 中特殊字符的处理
-- 改进 sc-imagine skill 中的错误消息
+- 修复 vc-publish-xhs 中特殊字符的处理
+- 改进 vc-imagine skill 中的错误消息
 
 ### 文档
 - 更新 README.md 中的架构指南
@@ -205,7 +205,7 @@ git commit -m "refactor(project): move release scripts to ops/"
 ## 3.1.0 - 2026-05-13
 
 ### Features
-- Add watercolor style to sc-cover-image (by @contributor1)
+- Add watercolor style to vc-cover-image (by @contributor1)
 ```
 
 ## 发布钩子
@@ -257,7 +257,7 @@ git checkout -b hotfix/critical-bug main
 # 修复并测试
 # ... 进行更改 ...
 git add .
-git commit -m "fix(sc-skill-name): critical security patch"
+git commit -m "fix(vc-skill-name): critical security patch"
 
 # 发布补丁版本
 /release-skills --patch

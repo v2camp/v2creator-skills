@@ -6,7 +6,7 @@
 
 | 要求 | 详情 |
 |------|------|
-| **命名** | 所有 skills **必须**使用 `sc-` 前缀，采用描述性的、动词优先的命名（例如 `sc-publish-wechat`、`sc-publish-xhs`、`sc-convert-markdown-to-html`、`sc-pipeline`、`sc-writer`） |
+| **命名** | 所有 skills **必须**使用 `vc-` 前缀，采用描述性的、动词优先的命名（例如 `vc-publish-wechat`、`vc-publish-xhs`、`vc-convert-markdown-to-html`、`vc-pipeline`、`vc-writer`） |
 | **name 字段** | 最多 64 字符，仅允许小写字母/数字/连字符，不得包含 "anthropic"/"claude"/"cursor"/"trae" 等 IDE 或厂商名 |
 | **description** | 最多 1024 字符，第三人称，包含功能 + 使用场景 |
 | **IDE 中立** | SKILL.md 和 references/ 中的文档不得绑定特定 IDE，AI 助手统一称为"AI 助手"而非具体品牌名；具体 IDE 的配置说明统一放在 `docs/ide-compatibility.md` 或 skill 的 references/ 下单独的 mcp-setup.md |
@@ -15,9 +15,9 @@
 
 ## 语义化 CLI 使用
 
-所有新 skills **必须**兼容 `./sc-run` 运行器。
+所有新 skills **必须**兼容 `./vc-run` 运行器。
 
-**格式**：`./sc-run <skill-name> <script-name> [args...]`
+**格式**：`./vc-run <skill-name> <script-name> [args...]`
 
 运行器自动解析：
 - `skills/<skill-name>/scripts/<script-name>.ts`
@@ -28,12 +28,12 @@
 
 ```yaml
 ---
-name: sc-<name>
+name: vc-<name>
 description: <第三人称描述。功能 + 使用场景。>
 version: <与 marketplace.json 匹配的语义化版本>
 metadata:
   openclaw:
-    homepage: https://github.com/v2camp/v2creator-skills#sc-<name>
+    homepage: https://github.com/v2camp/v2creator-skills#vc-<name>
     requires:          # 仅当 skill 有脚本时包含
       anyBins:
         - bun
@@ -43,9 +43,9 @@ metadata:
 
 ## 创建步骤
 
-1. 创建 `skills/sc-<name>/SKILL.md` 并包含 YAML front matter
-2. 在 `skills/sc-<name>/scripts/` 中添加 TypeScript 代码（如适用）
-3. 如有需要，在 `skills/sc-<name>/prompts/` 中添加提示词模板
+1. 创建 `skills/vc-<name>/SKILL.md` 并包含 YAML front matter
+2. 在 `skills/vc-<name>/scripts/` 中添加 TypeScript 代码（如适用）
+3. 如有需要，在 `skills/vc-<name>/prompts/` 中添加提示词模板
 4. 在插件注册文件中注册该 skill（TRAE 环境下自动加载，无需手动配置 marketplace.json）
 5. 如果 skill 有脚本，在 SKILL.md 中添加 Script Directory 部分
 6. 在 frontmatter 中添加 openclaw 元数据
@@ -102,7 +102,7 @@ description: 我可以帮你创建小红书图片
 对于内容丰富的 skills：
 
 ```
-skills/sc-example/
+skills/vc-example/
 ├── SKILL.md              # 主指令（<500 行）
 ├── references/
 │   ├── styles.md         # 按需加载

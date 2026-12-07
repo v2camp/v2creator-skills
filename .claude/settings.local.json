@@ -65,8 +65,8 @@
       "Bash(sed -i '' 's|`scripts/lib/|`ops/scripts/lib/|g; \\\\ *)",
       "Bash(xargs -I{} sh -c 'echo \"=== {} ===\" && grep -n \"API_KEY\\\\|api key\\\\|token\\\\|key\" \"{}\" | head -5')",
       "Bash(xargs -I{} sh -c 'echo \"=== {} ===\" && cat \"{}\"')",
-      "Bash(sc-run --help)",
-      "Bash(./sc-run --version)"
+      "Bash(vc-run --help)",
+      "Bash(./vc-run --version)"
     ]
   }
 }

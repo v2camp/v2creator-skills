@@ -1,8 +1,0 @@
-{
-  "name": "convert-markdown-to-html-scripts",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "sc-md": "file:./vendor/sc-md"
-  }
-}

@@ -7,7 +7,7 @@ Skills 在 YAML front matter 中包含 `metadata.openclaw` 字段：
 ```yaml
 metadata:
   openclaw:
-    homepage: https://github.com/v2camp/v2creator-skills#sc-<skill-name>
+    homepage: https://github.com/v2camp/v2creator-skills#vc-<skill-name>
     requires:          # 仅适用于带脚本的 skill
       anyBins:
         - bun
@@ -28,8 +28,8 @@ bash scripts/sync-clawhub.sh <skill>   # 同步单个 skill
 `packages/` 是**唯一**的真相来源。永远不要直接编辑 `skills/*/scripts/vendor/`。
 
 当前共享包：
-- `sc-chrome-cdp`（Chrome CDP 工具），被 2 个 skill 使用（`sc-publish-wechat`、`sc-publish-xhs`）
-- `sc-md`（共享 Markdown 渲染和占位符处理），被 2 个 skill 使用（`sc-convert-markdown-to-html`、`sc-publish-wechat`）
+- `vc-chrome-cdp`（Chrome CDP 工具），被 2 个 skill 使用（`vc-publish-wechat`、`vc-publish-xhs`）
+- `vc-md`（共享 Markdown 渲染和占位符处理），被 2 个 skill 使用（`vc-convert-markdown-to-html`、`vc-publish-wechat`）
 
 **工作原理**：同步脚本将包复制到每个使用它的 skill 的 `vendor/` 目录，并将依赖规范重写为 `file:./vendor/<name>`。Vendor 副本会提交到 git，使 skills 是自包含的。
 

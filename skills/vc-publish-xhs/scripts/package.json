@@ -1,0 +1,8 @@
+{
+  "name": "publish-xhs-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "vc-chrome-cdp": "file:./vendor/vc-chrome-cdp"
+  }
+}

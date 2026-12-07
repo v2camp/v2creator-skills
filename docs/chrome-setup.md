@@ -2,7 +2,7 @@
 
 v2creator 的多个 skill 通过 Chrome DevTools Protocol (CDP) 控制真实 Chrome 浏览器，实现自动化发布和内容抓取。本文覆盖所有依赖 Chrome 的 skill 的共同配置步骤。
 
-**依赖 Chrome 的 skill：** `sc-publish-wechat`、`sc-publish-xhs`、`sc-web-ai`
+**依赖 Chrome 的 skill：** `vc-publish-wechat`、`vc-publish-xhs`、`vc-web-ai`
 
 ---
 
@@ -26,7 +26,7 @@ v2creator 的多个 skill 通过 Chrome DevTools Protocol (CDP) 控制真实 Chr
 
 ```bash
 # 手动验证 Chrome 能正常启动（可选）
-./sc-run sc-publish-wechat wechat-article --check
+./vc-run vc-publish-wechat wechat-article --check
 ```
 
 Chrome 会以 **远程调试端口 9222** 启动。如果遇到端口冲突：
@@ -87,6 +87,6 @@ pkill -f "Google Chrome"
 如果需要为不同项目使用不同的登录状态（如多个公众号或小红书账号），可以通过环境变量切换：
 
 ```bash
-SC_CHROME_PROFILE_DIR=~/.config/v2creator/profile-work ./sc-run sc-publish-wechat wechat-article article.md
-SC_CHROME_PROFILE_DIR=~/.config/v2creator/profile-personal ./sc-run sc-publish-xhs
+SC_CHROME_PROFILE_DIR=~/.config/v2creator/profile-work ./vc-run vc-publish-wechat wechat-article article.md
+SC_CHROME_PROFILE_DIR=~/.config/v2creator/profile-personal ./vc-run vc-publish-xhs
 ```

@@ -55,7 +55,7 @@ v2creator-skills 设计为 IDE 中立的 AI Skill 集合，核心资产不依赖
 
 ## MCP 浏览器配置
 
-免费生图（sc-web-ai）依赖 MCP 浏览器工具。各 IDE 配置方式：
+免费生图（vc-web-ai）依赖 MCP 浏览器工具。各 IDE 配置方式：
 
 ### TRAE（已内置）
 无需配置，`integrated_browser` MCP 已内置可用。
