@@ -1,5 +1,50 @@
 # 更新日志
 
+## 3.10.0 - 2026-12-07
+
+### 新增
+
+- **四个发布 skill 新增 `stats` 子命令**：统一输出 `account / period / metrics / limitations / nextSteps`。小红书取创作者中心近 7 天与账号互动；抖音统计作品与点赞/评论/分享；公众号调 `user/get` 与 `datacube`；飞书递归统计空间/文档/目录。
+- **`platform-stats.ts` 与 5 项 fixture 测试**：覆盖四平台解析与失败分支。
+
+### 变更
+
+- **发布 skill 统一「八阶段生命周期」**：安装 `check` → 配置 → 验证 `smoke` → 选题 → 发布 → 互动 → 统计 `stats` → 维护。每个阶段在 SKILL.md 里都有命令、成功判据、失败下一步。
+- **只保留一张能力表**：去掉“运营”这个虚阶段，选题/互动/维护与统计并列；平台不支持的阶段明确标“未开放 API”。
+- **公众号优先级回正**：官方 API 为首选，第三方 MCP 仅可选；`stats` 遇 `48001` 时给出"去后台查看"的指引而非报错。
+- **补充公众号官方能力矩阵** `references/official-capabilities.md`：确认官方无公众号 CLI / MCP；个人主体自 2025-07 起被回收 `freepublish` 等接口权限；开发密钥迁至微信开发者平台。
+
+## 3.9.0 - 2026-12-07
+
+### 新增
+
+- **四个 skill 新增 `smoke` 子命令**：真实只读连通检查（飞书列知识库、抖音列作品），无账号/未安装时输出 `skipped` 并 exit 0，不伪装通过。
+- **未就绪时输出 `nextSteps` 配置指引**：`check` / `smoke` 会打印「装 CLI、放凭据、加白名单、重跑」的具体步骤，不再只报 skipped。
+- **抖音官方 CLI 实机验证**：`douyin-open-cli v1.0.12` 安装、扫码登录成功（`logged_in: true`）、`video list` 只读通过，smoke 返回 `authenticated: true`。
+- **小红书 MCP 实机打通**：走 SSH clone 源码，用本机 Go 编译官方 v2.8.0（未走第三方镜像），启动 `:18060`，扫码登录成功；`smoke` 通过 MCP `check_login_status` 返回 `authenticated: true`。
+- **`smokeXhs` 真实确认登录态**：新增 MCP JSON-RPC 调用（initialize → tools/call），不再只探端口。
+- **`smokeWechat` 真实验证凭据与白名单**：调用官方 token 接口；`40164` 时自动解析出口 IP，并提示加 `/24` 网段（官方支持）。
+- **公众号实机验证**：凭据 + IP 白名单生效，`smoke` 返回 `authenticated: true`（已取得 access_token）。
+- **smoke fixture 测试**：`platform-checks.test.ts` 增至 14 项，覆盖飞书/抖音 smoke 的成功与跳过分支。
+
+### 修复
+
+- **抖音凭证有效期描述纠偏**：原文档写“约两周”，实测 `auth login --complete` 返回 `expires_at` 约 6 小时；改为以 `expires_at` 为准，禁止假设长期有效。
+
+## 3.8.0 - 2026-12-07
+
+### 新增
+
+- **平台检查适配器 `scripts/lib/platform-checks.ts`**：统一输出 `platform / tool / vendor / risk / installed / authenticated / reachable / riskNote`，依赖注入（exec / probe / readFile），可离线用 fake 测试。
+- **四个 skill 新增 `check` 子命令**：`./vc-run <skill> check` 输出 JSON 到 stdout、风险提示到 stderr，退出码 0（可用）/ 1（缺安装或配置）。
+- **fixture 测试 `scripts/lib/platform-checks.test.ts`**：10 项，覆盖四平台可用/缺失分支与风险字段完整性。
+
+### 变更
+
+- **公众号发布优先级修正为合规优先**：`官方 API → CDP → 第三方 MCP（可选）`。第三方 MCP 会把 AppID/Secret 交给本地进程，默认不作首选。
+- **全链路风险提示**：四个 `SKILL.md` 增加「风险提示」节；公众号 MCP 参考文档加合规警告；`README.md` 新增「发布通道与合规风险」矩阵；仓库根 `AGENTS.md` 发布区同步。
+- **小红书明确标注高风险**：`xiaohongshu-mcp` 与薯格均为第三方、非官方接口，check 输出 `risk: high`。
+
 ## 3.7.1 - 2026-12-07
 
 ### 修复（发布 skill 审查反馈）

@@ -1,0 +1,9 @@
+import { createRealDeps } from "../../../scripts/lib/platform-checks.ts";
+import { statsXhs } from "../../../scripts/lib/platform-stats.ts";
+
+const result = await statsXhs(createRealDeps());
+console.error(`[stats] xhs: ${Object.keys(result.metrics).length} metrics`);
+for (const note of result.limitations) console.error(`  ! ${note}`);
+for (const step of result.nextSteps) console.error(`  > ${step}`);
+console.log(JSON.stringify(result, null, 2));
+process.exit(0);

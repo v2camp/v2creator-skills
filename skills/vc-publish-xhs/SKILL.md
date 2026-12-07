@@ -1,34 +1,39 @@
 ---
 name: vc-publish-xhs
-description: 发布图文笔记到小红书（小红书 / RedNote / XHS），优先通过 xiaohongshu-mcp（本地 HTTP :18060）调用 publish_content，也支持薯格 MCP 桌面端的合规预审与定时发布；MCP 不可用时降级到 Chrome CDP 脚本，仍失败则生成手动发布手册。当用户要求「发小红书」「发红书」「publish to XHS」「MCP 发小红书」，或手上有 vc-xhs-images 产出待发布时使用。
-version: 1.3.0
+description: 发布到小红书并做基础运营，优先用 xiaohongshu-mcp（本地 :18060），回退 Chrome CDP。按「安装→配置→验证→选题→发布→互动→统计→维护」八阶段引导，未就绪时输出 nextSteps。支持图文/视频、定时、@用户、商品绑定、选题搜索、评论互动与近 7 天数据。当用户要求「发小红书」「发红书」「publish to XHS」「小红书数据」「小红书运营」时使用。
+version: 1.4.1
 ---
 
 # 发布到小红书（Publish to Xiaohongshu）
 
-通过 xiaohongshu-mcp（首选）或 Chrome CDP 自动化发布图文笔记。
+按下面的生命周期顺序执行，每步都有命令和成功判据；未就绪时输出 `nextSteps`。
 
-## 发布方式优先级
+## 风险提示（必读）
 
-`xiaohongshu-mcp` → 薯格 MCP（可选，定时/预审） → Chrome CDP 脚本 → 手动发布手册
+- 依赖 **xiaohongshu-mcp（第三方开源）** 或薯格（第三方商业），**均非小红书官方接口**。
+- 风险：账号风控、Cookie 失效、接口变更、内容合规；发布内容与账号安全由用户负责。
 
-- **MCP（首选）**：AI 助手直接调用工具，无本地脚本。工具列表与完整参数见 [references/mcp-integration.md](references/mcp-integration.md)。发布前先 `check_login_status`，未登录则 `get_login_qrcode` 扫码。
-- **CDP 降级**：MCP 不可用时运行 `./vc-run vc-publish-xhs xhs-post --title "标题" --caption "正文" --image img1.png --image img2.png`。
-- 两种方式都失败时生成 `PUBLISH-MANUAL.md` 供手动发布。
+## 生命周期
 
-## Intents
+| 阶段 | 命令 | 成功判据 | 失败时 |
+|---|---|---|---|
+| 1 安装 | `./vc-run vc-publish-xhs check` | `installed: true` | 按 `nextSteps` 启动 MCP |
+| 2 配置 | `get_login_qrcode` 扫码 | `reachable: true` | 确认 `:18060` 进程 |
+| 3 验证 | `./vc-run vc-publish-xhs smoke` | `authenticated: true` | 扫码后重跑 |
+| 4 选题 | `search_feeds` / `list_feeds` | 拿到候选笔记 | 换关键词或看首页 |
+| 5 发布 | `publish_content` / `publish_with_video` | 返回笔记链接 | 降 CDP 或手动 |
+| 6 互动 | `post_comment_to_feed` / `reply_comment_in_feed` / `like_feed` | 评论或回复成功 | 先确认登录态 |
+| 7 统计 | `./vc-run vc-publish-xhs stats` / `get_note_stats` | `metrics` 非空 | 看 `limitations` |
+| 8 维护 | `check_login_status` / `get_login_qrcode` / `delete_cookies` | 登录态有效 | 重新扫码 |
 
-- **图文/视频发布**：发布图片+文案笔记，可选封面、话题标签、@用户、定时、可见范围、带货商品
-- **登录态管理**：检查状态、扫码登录、重置 cookies
-- **CDP 降级**：MCP 不可用时通过 Chrome 自动化发布
-- **草稿预览**：预览模式人工确认后发布
+> 发布细节见 [references/mcp-integration.md](references/mcp-integration.md)；发布前先过 `vc-content-review`。
 
 ## Progressive Disclosure
 
-- [references/mcp-integration.md](references/mcp-integration.md) — **MCP 工具清单、publish_content 完整 Schema、定时发布、故障排查（首选加载）**
-- [references/cdp-guide.md](references/cdp-guide.md) — CDP 架构、选择器参考、完整操作步骤
-- [references/posting-guide.md](references/posting-guide.md) — 笔记组成规则、首次登录流程
-- [references/preferences.md](references/preferences.md) — EXTEND.md 配置、默认标签、Chrome Profile 路径
+- [references/mcp-integration.md](references/mcp-integration.md) — MCP 工具、参数、定时、故障排查
+- [references/cdp-guide.md](references/cdp-guide.md) — CDP 架构与选择器
+- [references/posting-guide.md](references/posting-guide.md) — 笔记组成规则与登录流程
+- [references/preferences.md](references/preferences.md) — 环境变量与发布行为
 
 ## 扩展支持
 

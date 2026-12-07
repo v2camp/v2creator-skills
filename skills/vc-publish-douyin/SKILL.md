@@ -1,7 +1,7 @@
 ---
 name: vc-publish-douyin
-description: 通过抖音开放平台官方 CLI（douyin-open-cli）把本地视频发布到抖音个人账号，支持封面上传、标题/描述/话题标签、--dry-run 预览与 --yes 确认发布，并提供 Agent 非阻塞扫码授权流程。当用户要求「发抖音」「发布视频到抖音」「douyin publish」「抖音 CLI 投稿」时使用。仅支持抖音个人账号，不支持企业号；不使用模拟点击等灰色自动化。
-version: 1.0.0
+description: 通过抖音官方 CLI（douyin-open-cli）发布视频并做基础运营。按「安装→配置→验证→选题→发布→互动→统计→维护」八阶段引导，未就绪时输出 nextSteps。支持视频投稿、封面、话题、--dry-run/--yes 确认闸门、非阻塞扫码、选题搜索、评论互动与作品数据。当用户要求「发抖音」「douyin publish」「抖音数据」「抖音运营」时使用。仅支持个人账号。
+version: 1.1.1
 metadata:
   openclaw:
     homepage: https://github.com/v2camp/v2creator-skills#vc-publish-douyin
@@ -13,28 +13,33 @@ metadata:
 
 # 发布到抖音（Publish to Douyin）
 
-通过**抖音开放平台官方 CLI** 投稿，这是官方授权通道；不使用模拟点击/爬虫式自动化，避免风控红线。
+按下面的生命周期顺序执行，每步都有命令和成功判据；未就绪时输出 `nextSteps`。
 
-## 发布方式优先级
+## 风险提示（必读）
 
-`douyin-open-cli（官方）` → 手动在创作者中心发布
+- 使用 **douyin-open-cli（抖音官方）**，风险低；不使用模拟点击或第三方爬虫。
+- 授权后可读取作品、评论、搜索历史等账号数据；坚持最小授权，发布前必须人工确认。
+- 登录态以 `auth login --complete` 返回的 `expires_at` 为准（v1.0.12 实测约 6 小时）。
 
-- CLI 未安装时，向用户展示官方安装命令并**征得同意后**安装；不要把安装脚本 URL 直接静默执行。
-- 登录态有效期约两周，账号活跃时自动续期；失效时重新扫码。
-- 所有写入命令默认要求用户确认并显式传 `--yes`，先用 `--dry-run` 预览。
+## 生命周期
 
-## Intents
+| 阶段 | 命令 | 成功判据 | 失败时 |
+|---|---|---|---|
+| 1 安装 | `./vc-run vc-publish-douyin check` | `installed: true` | 按 `nextSteps` 跑官方 install.sh |
+| 2 配置 | `auth login --begin` → 扫码 → `--complete` | `logged_in: true` | 重新扫码 |
+| 3 验证 | `./vc-run vc-publish-douyin smoke` | `authenticated: true` | 重新登录 |
+| 4 选题 | `search all / video / users` | 拿到候选选题 | 换关键词 |
+| 5 发布 | `video upload` → `upload-image` → `publish` | 返回作品 ID | 降手动 |
+| 6 互动 | `comment list` / `reply-list` / `reply` | 回复成功 | 确认登录态 |
+| 7 统计 | `./vc-run vc-publish-douyin stats` / `video list` | `metrics` 非空 | 看 `limitations` |
+| 8 维护 | `auth status` / `auth login --begin` | 登录态有效 | 重新扫码 |
 
-- **视频投稿**：上传视频 + 封面 → 生成标题/描述/话题 → 用户确认 → 发布
-- **扫码授权**：常规 `auth login`，或 Agent 用 `auth login --begin` / `--complete` 非阻塞流程
-- **作品查询**：`video list` / `get` / `text` / `parse` 用于复盘与选题
-- **评论互动**：`comment list` / `reply-list` / `create` / `reply`（同样需确认）
-- **安装与更新**：`install.sh` / `install.ps1`、`self update`
+> 发布先 `--dry-run` 预览，用户确认后再加 `--yes`；完整流程与确认闸门见 [references/publish-workflow.md](references/publish-workflow.md)。
 
 ## Progressive Disclosure
 
-- [references/publish-workflow.md](references/publish-workflow.md) — **端到端投稿流程、确认闸门、目录约定、故障排查（先读）**
-- [references/cli-guide.md](references/cli-guide.md) — 官方安装、扫码登录、video/comment/search 命令与参数
+- [references/publish-workflow.md](references/publish-workflow.md) — 端到端投稿、确认闸门、排障
+- [references/cli-guide.md](references/cli-guide.md) — 安装、扫码、video/comment/search 命令
 
 ## 扩展支持
 

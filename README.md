@@ -121,6 +121,35 @@ v2creator-skills 的核心是 Markdown 文件 + TypeScript 脚本，**不绑定�
 | `vc-publish-feishu` | 发布到飞书知识库 / 云文档：lark-cli 优先，降级 lark-mcp |
 | `vc-publish-douyin` | 发布到抖音：官方 douyin-open-cli，扫码授权 + 确认闸门 |
 
+### 发布通道与合规风险
+
+| 平台 | 首选通道 | 厂商 | 风险 | 说明 |
+|-------|---------|------|------|------|
+| 微信公众号 | 官方 API（`wechat-api`） | 微信官方 | 低 | 凭据不经过第三方进程；第三方 MCP 仅作可选 |
+| 微信公众号 | gzh-mcp 等第三方 MCP | 第三方 | 中高 | 会接触 AppID/Secret，合规要求高时禁用 |
+| 飞书 | `lark-cli` / `lark-mcp` | 飞书官方 | 低 | 注意应用 scope 最小化 |
+| 抖音 | `douyin-open-cli` | 抖音官方 | 低 | 授权可读账号数据，注意隐私与最小授权 |
+| 小红书 | `xiaohongshu-mcp` / 薯格 | 第三方 | 高 | 非官方接口，有风控、封号、Cookie 失效风险 |
+
+> 发布前先跑对应 skill 的 `check` 子命令（如 `./vc-run vc-publish-xhs check`），输出 JSON 含 `vendor` / `risk` / `installed`。**未配置时会打印 `nextSteps` 配置步骤**，照着配完重跑即可。**非官方通道的账号与合规风险由使用者承担**；本工具箱不承诺规避平台规则。
+
+### 每个发布 skill 的统一生命周期
+
+四个发布 skill 走同一套八阶段，一张表就是全部能力：
+
+| 阶段 | 命令 | 成功判据 |
+|---|---|---|
+| 1 安装 | `./vc-run <skill> check` | `installed: true` |
+| 2 配置 | 扫码 / 写凭据 / 加白名单 | `check` 识别到账号 |
+| 3 验证 | `./vc-run <skill> smoke` | `authenticated: true` |
+| 4 选题 | 平台搜索 / 列表 | 拿到候选选题 |
+| 5 发布 | 各平台发布命令 | 返回 id / url |
+| 6 互动 | 评论 / 回复 | 操作成功 |
+| 7 统计 | `./vc-run <skill> stats` | `metrics` 非空 |
+| 8 维护 | 登录态 / 凭据 / 白名单 | 有效 |
+
+不再有单独的“运营”章节：选题、互动、维护就是和统计并列的基础动作。平台不支持的阶段直接标“未开放 API”，不假装能做。
+
 ---
 
 ## 生图效果展示

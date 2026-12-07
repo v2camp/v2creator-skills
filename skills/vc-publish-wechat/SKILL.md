@@ -1,48 +1,40 @@
 ---
 name: vc-publish-wechat
-description: 发布内容到微信公众号（WeChat Official Account），优先通过公众号 MCP（gzh-mcp / wechat-mp-mcp-server / wechatmp-publish-mcp）上传素材并创建草稿，人工确认后再发布；未配置 MCP 时降级到 API 或 Chrome CDP。支持文章（文章）与贴图/图文（最多 9 图）。可直接传入 .md 文件，Markdown→HTML 转换在内部完成，无需先调用 vc-convert-markdown-to-html；Markdown 文章默认把普通外链转为文末引用。当用户提到「发布公众号」「post to wechat」「微信公众号」「贴图/图文/文章」「公众号 MCP」时使用。
-version: 1.57.0
+description: 发布到微信公众号并做基础运营，优先走官方 API（AppID/Secret + IP 白名单），第三方 MCP 仅作可选。按「安装→配置→验证→选题→发布→互动→统计→维护」八阶段引导，未就绪时输出 nextSteps。支持文章与贴图/图文，Markdown 直接传入自动转 HTML。当用户提到「发布公众号」「post to wechat」「微信公众号」「贴图/图文」「公众号数据」时使用。
+version: 1.58.1
 ---
 
 # 发布到微信公众号（Publish to WeChat Official Account）
 
-## 发布方式优先级
+按下面的生命周期顺序执行，每步都有命令和成功判据；未就绪时输出 `nextSteps`。
 
-`公众号 MCP` → `wechat-api` → `wechat-article / wechat-browser（CDP）` → `PUBLISH-MANUAL.md`
+## 风险提示（必读）
 
-- **MCP（首选）**：AI 助手直接调用工具完成「上传封面/正文图 → 创建草稿 → 人工确认 → 发布」，工具清单、配置与草稿确认策略见 [references/mcp-integration.md](references/mcp-integration.md)。**公开发布默认停在草稿，由人确认后再发**。
-- **API / CDP 降级**：沿用下列 `./vc-run` 脚本。
+- **首选官方 API**：`wechat-api` 直连 `api.weixin.qq.com`，凭据不经过第三方进程，风险低。
+- **第三方 MCP 均有风险**：gzh-mcp / wechat-mp-mcp-server / wechatmp-publish-mcp / redcao-mcp 为社区封装，会把 AppID/Secret 交给本地第三方进程；默认不作为首选。
+- **公开群发不可逆**：默认只创建草稿，人工确认后才发布。
 
-## Intents
+## 生命周期
 
-- **文章发布**：发布 Markdown 或纯文本为文章，也支持高级场景直接给 HTML
-- **贴图/图文发布**：最多 9 张图的短内容（贴图/图文）
-- **多账号**：管理并切换多个公众号
-- **手动兜底**：API、MCP 与浏览器都失败时生成 `PUBLISH-MANUAL.md`
+| 阶段 | 命令 | 成功判据 | 失败时 |
+|---|---|---|---|
+| 1 安装 | `./vc-run vc-publish-wechat check` | `installed: true` | 按 `nextSteps` 写凭据 |
+| 2 配置 | 后台拿 AppID/Secret + 加 IP 白名单 | `check` 识别到凭据 | 40164 时按提示加 IP 或 `/24` |
+| 3 验证 | `./vc-run vc-publish-wechat smoke` | `authenticated: true` | 按 `nextSteps` 修凭据/白名单 |
+| 4 选题 | 平台未开放 API（外部工具） | — | 无 |
+| 5 发布 | `./vc-run vc-publish-wechat wechat-api <file.md>` | 返回 `media_id`（草稿） | 降 CDP 或手动 |
+| 6 互动 | 平台未开放 API（个人号，后台操作） | — | 无 |
+| 7 统计 | `./vc-run vc-publish-wechat stats` | `metrics` 非空 | 48001 时去后台看 |
+| 8 维护 | `check` / `smoke` | 凭据与白名单有效 | 按 `nextSteps` 修 |
 
-## Usage
-
-所有脚本通过 `./vc-run vc-publish-wechat <script>` 调用：
-
-```bash
-# 文章 via API（推荐）——直接传 .md，内部自动转 HTML
-./vc-run vc-publish-wechat wechat-api <file.md> --theme default
-
-# 文章 via 浏览器——直接传 .md，内部自动转 HTML
-./vc-run vc-publish-wechat wechat-article --markdown <file.md>
-
-# 贴图/图文
-./vc-run vc-publish-wechat wechat-browser --markdown <file.md> --images ./images/
-
-# 检查环境
-./vc-run vc-publish-wechat check-permissions
-```
-
-> **注意**：调用本 skill 前不要用 `vc-convert-markdown-to-html` 预转换。直接传 `.md`，内部转换会正确处理图片上传（API 上传 vs 浏览器粘贴）与公众号排版。
+> 直接传 `.md`，内部自动转 HTML；不要先用 `vc-convert-markdown-to-html` 预转换。贴图/图文用 `wechat-browser --markdown <file.md> --images ./images/`。个人订阅号常见 `48001`：统计与用户管理接口未开放，不影响草稿发布（如 `draft/add` 有权限）。
+>
+> **官方通道现状**：微信**没有公众号 CLI，也没有官方公众号 MCP**；开发密钥在微信开发者平台（`developers.weixin.qq.com/platform`），不在 mp 老「基本配置」。个人订阅号实测 **`draft/add` 可用**（能自动到草稿箱），但 `freepublish`、群发、统计、用户管理均 48001。详见 [references/official-capabilities.md](references/official-capabilities.md)。
 
 ## Progressive Disclosure
 
-- [references/mcp-integration.md](references/mcp-integration.md) — **公众号 MCP 工具、配置、草稿→发布流程与人工确认点（首选加载）**
+- [references/official-capabilities.md](references/official-capabilities.md) — **官方能力矩阵、个人号限制、第三方 CLI/MCP 清单**
+- [references/mcp-integration.md](references/mcp-integration.md) — 第三方 MCP 工具与合规警告
 - [references/article-workflow.md](references/article-workflow.md) — 文章发布分步流程
 - [references/image-text-posting.md](references/image-text-posting.md) — 贴图/图文细节
 - [references/preferences.md](references/preferences.md) — EXTEND.md 与配置

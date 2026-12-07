@@ -1,7 +1,7 @@
 ---
 name: vc-publish-feishu
-description: 发布内容到飞书知识库（Wiki）或云文档（Docx），优先使用飞书官方 lark-cli Shortcuts（docs +create / wiki +node-list / docs +media-insert），未安装 CLI 时可用 larksuiteoapi/lark-mcp 等标准 MCP Server。支持 Markdown 直接导入、写入指定知识库空间或父节点、插入本地图片，并返回可分享文档链接。当用户要求「发飞书」「发布到飞书知识库」「同步到飞书文档」「feishu publish」时使用。
-version: 1.0.0
+description: 发布到飞书知识库或云文档并做基础运营，优先用飞书官方 lark-cli，降级 larksuiteoapi/lark-mcp。按「安装→配置→验证→选题→发布→互动→统计→维护」八阶段引导，未就绪时输出 nextSteps。支持 Markdown 导入、写入指定 Wiki 节点、插入本地图片、递归统计空间/文档数。当用户要求「发飞书」「发布到飞书知识库」「同步到飞书文档」「飞书数据」时使用。
+version: 1.1.1
 metadata:
   openclaw:
     homepage: https://github.com/v2camp/v2creator-skills#vc-publish-feishu
@@ -13,28 +13,33 @@ metadata:
 
 # 发布到飞书（Publish to Feishu / Lark）
 
-通过飞书官方 CLI 或 MCP 把 Markdown 内容发布为飞书云文档，可写入知识库指定节点。
+按下面的生命周期顺序执行，每步都有命令和成功判据；未就绪时输出 `nextSteps`。
 
-## 发布方式优先级
+## 风险提示（必读）
 
-`lark-cli（首选）` → `lark-mcp（标准 MCP）` → 手动创建
+- 依赖 **lark-cli / larksuiteoapi/lark-mcp（均为飞书官方）**，风险低。
+- 应用 scope 最小化：只申请 `docx:document`、`wiki:wiki` 等发布必需权限，避免过度授权。
 
-- **CLI（首选）**：Shortcuts 封装度高、省 token，支持 `--dry-run` 预览；命令与参数见 [references/cli-guide.md](references/cli-guide.md)。
-- **MCP**：AI 助手所在环境若已连接飞书 MCP，可直接复用；配置见 [references/mcp-setup.md](references/mcp-setup.md)。
-- 两种方式都不可用时，产出 `PUBLISH-MANUAL.md` 供手动粘贴。
+## 生命周期
 
-## Intents
+| 阶段 | 命令 | 成功判据 | 失败时 |
+|---|---|---|---|
+| 1 安装 | `./vc-run vc-publish-feishu check` | `installed: true` | 按 `nextSteps` 装 lark-cli |
+| 2 配置 | 复用宿主已连接的飞书能力 | `check` 识别到 CLI | 配置 lark-mcp 替代 |
+| 3 验证 | `./vc-run vc-publish-feishu smoke` | `authenticated: true` | `lark-cli auth status` |
+| 4 选题 | `wiki +node-list` / `docs +fetch` | 找到系列缺口 | 换空间或标题 |
+| 5 发布 | `docs +create` / `docs +update` | 返回文档 URL | 降 MCP 或手动 |
+| 6 互动 | 不在本 skill，走 `lark-drive` | — | — |
+| 7 统计 | `./vc-run vc-publish-feishu stats` | `metrics` 非空 | 看 `limitations` |
+| 8 维护 | `lark-cli auth status` | 授权与 scope 有效 | 重新授权 |
 
-- **发布到知识库**：定位 Wiki 空间/父节点 → 创建文档 → 插入图片 → 返回链接
-- **发布到云文档**：写入个人文档库（my_library），不进知识库
-- **图片处理**：本地图片走 `docs +media-insert`，Markdown 内链先转占位再补图
-- **失败降级**：CLI → MCP → 手动手册
+> 发布时用 `--parent-token` 指定知识库节点；图片走 `docs +media-insert`。完整命令见 [references/publish-workflow.md](references/publish-workflow.md)。
 
 ## Progressive Disclosure
 
-- [references/publish-workflow.md](references/publish-workflow.md) — **端到端发布流程、目录约定、图片处理、返回值解析（先读）**
-- [references/cli-guide.md](references/cli-guide.md) — lark-cli Shortcuts 完整命令与参数
-- [references/mcp-setup.md](references/mcp-setup.md) — lark-mcp 配置、工具清单与权限范围
+- [references/publish-workflow.md](references/publish-workflow.md) — 端到端流程、图片处理、返回值解析
+- [references/cli-guide.md](references/cli-guide.md) — lark-cli Shortcuts 完整命令
+- [references/mcp-setup.md](references/mcp-setup.md) — lark-mcp 配置与权限范围
 
 ## 扩展支持
 

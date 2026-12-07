@@ -42,7 +42,7 @@ douyin-open-cli auth login --complete
 ```
 
 若仍返回 `pending`，按 `retry_after_seconds` 等待后再次 `--complete`。
-登录态约两周有效，账号活跃时自动续期；过期或登出需重新扫码。
+登录态时效以 `auth login --complete` 返回的 `expires_at` 为准（v1.0.12 实测约 6 小时）；过期或登出需重新扫码，不要在自动化里假设长期有效。
 
 ## 查看命令
 
