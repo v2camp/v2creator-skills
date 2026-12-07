@@ -10,15 +10,7 @@ version: 1.1.0
 
 ## Usage
 
-All commands use `./vc-run vc-content-mining <script>`.
-
-```bash
-# 从内容源挖掘选题
-./vc-run vc-content-mining mine --source article.md
-
-# 指定目标平台
-./vc-run vc-content-mining mine --source article.md --platform xhs
-```
+本 skill 通过 AI 对话调用（prompt 驱动，无 CLI 脚本）。在对话中描述素材来源与目标平台即可，例如「用 vc-content-mining 从 article.md 挖选题，目标 xhs」。
 
 ## Intents
 

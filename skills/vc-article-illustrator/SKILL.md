@@ -17,7 +17,7 @@ All commands use `./vc-run vc-article-illustrator <script>`. Image generation is
 ./vc-run vc-article-illustrator build-batch --input path/to/article.md
 
 # Generate images from saved prompts in batch mode
-./vc-run vc-imagine build-batch --batchfile output-dir/prompts/batch.json
+./vc-run vc-imagine main --batchfile output-dir/prompts/batch.json
 ```
 
 ## Quick Reference

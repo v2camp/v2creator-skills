@@ -6,17 +6,44 @@ import path from "node:path";
 async function main() {
   const repoRoot = process.cwd();
   
+  let primaryVersion;
+  let primarySource;
   try {
-    // Read primary version from marketplace.json
-    const marketplaceJsonPath = path.join(repoRoot, ".claude-plugin/marketplace.json");
-    const marketplaceJson = JSON.parse(
-      await fs.readFile(marketplaceJsonPath, "utf8")
-    );
-    const primaryVersion = marketplaceJson.metadata.version;
-    
-    console.log(`Primary version (marketplace.json): ${primaryVersion}\n`);
-    
-    let isConsistent = true;
+    const p = path.join(repoRoot, ".claude-plugin/marketplace.json");
+    const j = JSON.parse(await fs.readFile(p, "utf8"));
+    if (j?.metadata?.version) {
+      primaryVersion = j.metadata.version;
+      primarySource = "marketplace.json";
+    }
+  } catch {}
+  if (!primaryVersion) {
+    try {
+      const p = path.join(repoRoot, "CHANGELOG.md");
+      const m = (await fs.readFile(p, "utf8")).match(/^## (\d+\.\d+\.\d+)/m);
+      if (m) {
+        primaryVersion = m[1];
+        primarySource = "CHANGELOG.md";
+      }
+    } catch {}
+  }
+  if (!primaryVersion) {
+    try {
+      const p = path.join(repoRoot, "package.json");
+      const j = JSON.parse(await fs.readFile(p, "utf8"));
+      if (j?.version) {
+        primaryVersion = j.version;
+        primarySource = "package.json";
+      }
+    } catch {}
+  }
+  if (!primaryVersion) {
+    console.error("Error: no version source found");
+    process.exit(1);
+  }
+
+  console.log(`Primary version (${primarySource}): ${primaryVersion}\n`);
+  
+  let isConsistent = true;
     const versionChecks = [];
     
     // Check CHANGELOG.md
@@ -95,10 +122,6 @@ async function main() {
       console.error("To fix: Run /release-skills to synchronize versions\n");
       process.exit(1);
     }
-  } catch (error) {
-    console.error(`Error: ${error.message}`);
-    process.exit(1);
-  }
 }
 
 main();

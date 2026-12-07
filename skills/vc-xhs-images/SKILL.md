@@ -10,21 +10,7 @@ Breaks down content into eye-catching infographic series (2-10 images) optimized
 
 ## Usage
 
-All commands use `./vc-run vc-xhs-images <script>`. Image generation is delegated to the available image generation skill (default: `vc-imagine`). If multiple image generation skills are available, ask the user to choose; if none are available, prompt the user to configure an API Key or install an image generation skill.
-
-```bash
-# Generate from article (auto-select)
-./vc-run vc-xhs-images main article.md
-
-# Specify style and layout
-./vc-run vc-xhs-images main article.md --style notion --layout dense
-
-# Use a preset
-./vc-run vc-xhs-images main article.md --preset knowledge-card
-
-# Non-interactive mode
-./vc-run vc-xhs-images main article.md --yes
-```
+本 skill 通过 AI 对话调用（prompt 驱动，无 CLI 脚本）。在对话中给出文章与风格参数即可，例如「用 vc-xhs-images 把 article.md 拆成小红书图片，style notion」。Image generation is delegated to the available image generation skill (default: `vc-imagine`).
 
 ## Intents
 

@@ -10,18 +10,7 @@ Generates elegant cover images with 5-dimensional customization (Type, Palette, 
 
 ## Usage
 
-All commands use `./vc-run vc-cover-image <script>`. Image generation is delegated to the available image generation skill (default: `vc-imagine`). If multiple image generation skills are available, ask the user to choose; if none are available, prompt the user to configure an API Key or install an image generation skill.
-
-```bash
-# Generate cover for an article
-./vc-run vc-cover-image cover article.md
-
-# Quick mode (skip confirmation)
-./vc-run vc-cover-image cover article.md --quick
-
-# Specify dimensions
-./vc-run vc-cover-image cover article.md --palette warm --rendering flat-vector
-```
+本 skill 通过 AI 对话调用（prompt 驱动，无 CLI 脚本）。在对话中给出文章与风格参数即可，例如「用 vc-cover-image 为 article.md 生成封面，palette warm」。Image generation is delegated to the available image generation skill (default: `vc-imagine`).
 
 ## Intents
 

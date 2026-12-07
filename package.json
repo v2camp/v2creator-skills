@@ -8,7 +8,7 @@
   "scripts": {
     "prepare": "node ./scripts/install-git-hooks.mjs",
     "test": "node --import tsx --test '**/*.test.ts'",
-    "test:coverage": "node --import tsx --experimental-test-coverage --test '**/*.test.ts'"
+    "test:coverage": "node --import tsx --experimental-test-coverage --test --test-coverage-exclude='**/vendor/**' --test-coverage-exclude='**/WorkBuddy.app/**' --test-coverage-lines=75 --test-coverage-branches=70 '**/*.test.ts'"
   },
   "devDependencies": {
     "@mozilla/readability": "^0.6.0",

@@ -10,16 +10,13 @@ Publishes image-text notes (图文笔记) to Xiaohongshu via xiaohongshu-mcp (pr
 
 ## Usage
 
-All commands use `./vc-run vc-publish-xhs <script>`.
-
 **发布方式优先级**：xiaohongshu-mcp → Chrome CDP 脚本 → 手动发布手册
 
-```bash
-# MCP 方式发布（优先）
-./vc-run vc-publish-xhs mcp-publish --title "标题" --caption "正文" --images img1.png,img2.png
+- **MCP 方式（优先）**：通过 AI 对话直接调用 xiaohongshu-mcp 工具，无本地脚本。工具列表与参数见 [references/mcp-integration.md](references/mcp-integration.md)。
+- **CDP 降级**：MCP 不可用时运行本地脚本：
 
-# CDP 方式发布（降级）
-./vc-run vc-publish-xhs cdp-publish --title "标题" --caption "正文" --images img1.png,img2.png
+```bash
+./vc-run vc-publish-xhs xhs-post --title "标题" --caption "正文" --image img1.png --image img2.png
 ```
 
 ## Intents

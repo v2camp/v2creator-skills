@@ -18,20 +18,7 @@ version: 4.0.0
 
 ## Usage
 
-All commands use `./vc-run vc-pipeline <command>`.
-
-```bash
-# 小红书（默认平台）
-./vc-run vc-pipeline start --source article.md
-./vc-run vc-pipeline start -p xhs --source article.md
-
-# 微信公众号
-./vc-run vc-pipeline start -p wechat --source article.md
-
-# 续跑（自动检测最近一次 pipeline）
-./vc-run vc-pipeline resume
-./vc-run vc-pipeline resume --stage writing
-```
+本 skill 通过 AI 对话调用（prompt 驱动，无 CLI 脚本）。在对话中说明平台与素材即可启动或续跑，例如「用 vc-pipeline 跑一篇小红书，素材是 article.md」「继续上次的 pipeline」（续跑从 `.super/{项目标题}/state.json` 恢复）。
 
 ## Intents
 
