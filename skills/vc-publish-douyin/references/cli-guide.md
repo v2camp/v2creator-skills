@@ -64,8 +64,10 @@ douyin-open-cli video list --count 10
 | `avatar` | AI 分身（评论 / AI 聊天 / 私聊场景） | 官方托管或自建模型分身 |
 | `high-code-avatar` | 官方 Node.js 工程模板 → ZIP 上传 → 云端托管 | 自建 Agent 分身，支持服务卡/商品卡 |
 
-> **先探测再使用**：本表概括官方 v1.0.1 发行包。实测存在**只读发行版**，`--help` 只有
-> `auth` / `video list|get|text|parse` / `user` / `self`，没有 `upload`、`publish`、`comment`、`search`。
+> **先探测再使用**：本表概括官方 v1.0.1 发行包。官方随装 Skill 自身只列
+> `auth` / `video list|text|parse` / `user favorites` / `self` / `help`，并写明
+> 「能否访问由服务端渠道、应用权限和用户授权决定」——实测本机渠道即为只读，
+> `--help` 没有 `upload`、`publish`、`comment`、`search`。
 > 执行任何写操作前先跑：
 >
 > ```sh

@@ -1,6 +1,6 @@
 ---
 name: vc-publish-douyin
-description: 通过抖音官方 CLI（douyin-open-cli）发布视频并做基础运营。按「安装→配置→验证→选题→发布→互动→统计→维护」八阶段引导，未就绪时输出 nextSteps。支持视频投稿、封面、话题、--dry-run/--yes 确认闸门、非阻塞扫码、选题搜索、评论互动与作品数据。当用户要求「发抖音」「douyin publish」「抖音数据」「抖音运营」时使用。仅支持个人账号。
+description: 通过抖音官方 CLI（douyin-open-cli）做抖音数据运营与发布准备。按「安装→配置→验证→选题→发布→互动→统计→维护」八阶段引导，未就绪时输出 nextSteps。**投稿/评论/搜索能力取决于 CLI 发行渠道，`check` 的 capabilities 会如实报告**；实测当前渠道为只读，此时出具文案与封面素材、发布改走网页后台。当用户要求「发抖音」「douyin publish」「抖音数据」「抖音运营」时使用。仅支持个人账号。
 version: 1.1.1
 metadata:
   openclaw:
@@ -58,5 +58,8 @@ metadata:
 
 仅支持个人账号；企业号暂不支持。CLI 支持 macOS / Linux / Windows（Intel/AMD 与 ARM64），Windows 自升级需重新安装。
 
-**发行包能力差异**：`douyin-open-cli` 存在只读发行版（`auth` / `video list|get|text|parse` / `user` / `self`），
-此时投稿、评论、站内搜索全部不可用。`check` 的 `capabilities` 字段会明确报告，不要假设文档里的命令一定存在。
+**发行包能力差异（实测结论）**：官方随装的 Skill 文档只列 `auth` / `video list|text|parse` / `user favorites` / `self` / `help`，
+并写明「当前是实验性客户端，**能否访问由服务端渠道、应用权限和用户授权决定**」。
+第三方教程里的 37 条命令属于其它渠道口径，不能当作本机承诺。
+因此 `check` 会探测 `--help` 输出 `capabilities`；三者任一为 false 时按「只读」处理：
+出具选题素材、文案、封面与数据复盘，发布走抖音创作服务平台网页后台，不要反复试错命令。

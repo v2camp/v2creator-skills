@@ -16,7 +16,7 @@ AI 驱动的内容创作工具箱，专为小红书和微信公众号打造。�
 | ✍️ 写作 | 大纲+草稿、口吻规格、四层写作质检 | `vc-writer` |
 | 🎨 配图 | 封面图、文章插画、小红书信息图（免费生图） | `vc-web-ai`、`vc-cover-image`、`vc-article-illustrator`、`vc-xhs-images` |
 | ✅ 审核 | 合规检查、事实核查、图片压缩 | `vc-content-review`、`vc-compress-image`、`vc-format-markdown` |
-| 🚀 发布 | 一键发布到公众号/小红书/飞书/抖音 | `vc-publish-wechat`、`vc-publish-xhs`、`vc-publish-feishu`、`vc-publish-douyin` |
+| 🚀 发布 | 一键发布到公众号/小红书/飞书（抖音按 CLI 渠道能力，实测只读时出素材） | `vc-publish-wechat`、`vc-publish-xhs`、`vc-publish-feishu`、`vc-publish-douyin` |
 | 🎬 全流程 | 全自动流水线编排 | `vc-pipeline` |
 
 ---
@@ -122,7 +122,7 @@ v2creator-skills 的核心是 Markdown 文件 + TypeScript 脚本，**不绑定�
 | `vc-publish-wechat` | 发布到微信公众号：MCP 优先（草稿+人工确认），降级 API / 浏览器 |
 | `vc-publish-xhs` | 发布到小红书：xiaohongshu-mcp 优先，降级 CDP |
 | `vc-publish-feishu` | 发布到飞书知识库 / 云文档：lark-cli 优先，降级 lark-mcp |
-| `vc-publish-douyin` | 发布到抖音：官方 douyin-open-cli，扫码授权 + 确认闸门 |
+| `vc-publish-douyin` | 抖音数据运营 + 发布准备：官方 douyin-open-cli，投稿能力取决于发行渠道（实测当前只读） |
 
 ### 发布通道与合规风险
 
