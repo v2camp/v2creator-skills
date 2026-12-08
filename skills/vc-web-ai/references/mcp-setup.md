@@ -80,9 +80,30 @@ tab_screenshot                 → 轮询生成状态；点下载按钮落盘
 
 - 沙箱内置浏览器，开箱即用、体验最顺，但环境封闭、难定制。Antigravity 2.0 预装 Chrome DevTools MCP。
 
-### TRAE
+### TRAE（本机 2026-12 双通道实测）
 
-- 内置 Web 预览（Builder 模式），MCP 支持仍在规划中。旧版文档称「TRAE 内置 browser_tabs 已验证」不可靠，**以实际工具探测为准**。
+TRAE 有**两条浏览器通道**，性质完全不同：
+
+| 通道 | 工具前缀 | 走系统代理 | 复用 Chrome 登录态 | 场景 |
+|---|---|---|---|---|
+| **外部 Chrome 扩展** | `external_browser_*` | ✅ 是 | ✅ 是 | **生图首选**，零配置即插即用 |
+| **内置浏览器** | `browser_*`（无前缀） | ❌ 否 | ❌ 隔离会话 | 仅国内站点 / 开发时用 |
+
+**外部浏览器启用**（已默认可用，无需额外配置）：
+```javascript
+// 1. 连接检查
+await tools.browser_connect_plugin();  // → { connected: true, next_action: "proceed" }
+// 2. 导航 + 操作
+await tools.external_browser_navigate({ url: "https://chatgpt.com/" });
+const snap = await tools.external_browser_snapshot({ compact: true, interactive: true });
+// 3. evaluate / click / fill / screenshot 全链路
+```
+
+**实测结论**：外部 Chrome 扩展已完整跑通 ChatGPT 生图流程（`browser_connect_plugin` → navigate → evaluate 输入 → DOM 点发送 → 轮询等待 → 点大图 → dialog 下载）。Gemini 流程类似，区别是发送用 Enter、图片是直链。
+
+**关键限制**：
+- `browser_wait_for` / `external_browser_wait_for` 在扩展桥接下有 **~30 秒硬限**，超时报 `native browser bridge deadline elapsed`；生图 20-40 秒场景改用轮询 pattern
+- 内置浏览器完全不走系统代理，chatgpt.com / google.com 等海外站点会 `ERR_CONNECTION_CLOSED`
 
 ### Aider
 

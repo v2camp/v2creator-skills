@@ -63,18 +63,21 @@ metadata:
 ## 核心原则
 
 1. **宿主能力优先，再考虑自己起浏览器**：先搜工具清单，别凭默认列表 absence 就断言不可用。
-2. **先探测再动手**：走 CLI 时先跑 `check`，不要假设 Chrome、登录态、端口可用。
-3. **让用户自己登录**：不自动登录、不提取 Cookie；用户在已登录浏览器里操作最稳。
-4. **页面驱动**：每步先读 DOM 状态再操作，不硬编码易变的类名。
-5. **耐心等待**：生图通常 10–30 秒，网络慢时可能更久；用截图/DOM 轮询，不要急着重发。
-6. **不伪造结果**：拿不到图就如实报失败并给下一步，绝不编造「已生成」。
+2. **外部浏览器 > 内置浏览器**：内置浏览器（Electron 内嵌 Chromium）通常**不走系统代理**，海外站点访问可能 403；优先用宿主提供的外部浏览器桥接（Chrome 扩展），复用用户已配置代理、已登录的 Chrome。
+3. **先探测再动手**：走 CLI 时先跑 `check`，不要假设 Chrome、登录态、端口可用。
+4. **让用户自己登录**：不自动登录、不提取 Cookie；用户在已登录浏览器里操作最稳。
+5. **页面驱动**：每步先读 DOM 状态再操作，不硬编码易变的类名。
+6. **耐心等待但别用 wait_for**：生图通常 10–40 秒。Chrome 扩展桥接下 `browser_wait_for` 有 ~30s 硬限，超过就用 **轮询 while + `await setTimeout`** pattern（见各平台详细指南）。
+7. **不伪造结果**：拿不到图就如实报失败并给下一步，绝不编造「已生成」。
 
 ## 平台差异
 
-| 平台 | 入口 | 图片模型 | 备注 |
-|---|---|---|---|
-| Gemini | `https://gemini.google.com/app` | Nano Banana / Imagen | 免费额度较高，中文提示词可用 |
-| ChatGPT | `https://chatgpt.com/` | GPT Image | 免费额度少，英文提示词更稳 |
+| 平台 | 入口 | 图片模型 | 发送方式 | 等待策略 | 下载路径 | 备注 |
+|---|---|---|---|---|---|---|
+| Gemini | `https://gemini.google.com/app` | Nano Banana / Imagen | Enter 键即可 | `browser_wait_for` 稳定 | 直链 / 右键保存 | 免费额度较高，中文提示词可用 |
+| ChatGPT | `https://chatgpt.com/` | DALL-E 3 | **DOM 点 `aria-label="发送"` 按钮**（Enter 可能被 React 吞） | **轮询 while**（wait_for ~30s 硬限） | 大图 → 全屏 dialog → "下载"按钮 | blob URL；免费版 20-40s；文件名是中文描述 |
+
+> **详细操作与踩坑见**：[chatgpt-image-generation.md](references/chatgpt-image-generation.md)、[gemini-image-generation.md](references/gemini-image-generation.md)
 
 ## 提示词建议
 

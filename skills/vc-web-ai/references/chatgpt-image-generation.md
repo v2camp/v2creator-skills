@@ -2,111 +2,133 @@
 
 ## 页面识别特征
 
-ChatGPT 页面（https://chatgpt.com/）的关键元素：
+ChatGPT 页面（https://chatgpt.com/）的关键元素（**2026-12 实测**）：
 - 输入框：`div[contenteditable="true"][role="textbox"]`（**不是 textarea！**）
-- 占位文字："有问题，尽管问"
-- 发送按钮：`role: button, name: "发送提示"`（生成中变为"停止回答"）
-- 图片反馈按钮：`role: button, name: "喜欢此图片"` / `"不喜欢此图片"`
-- 更多操作：`role: button, name: "更多操作"`（在图片附近）
-- 图片元素：`role: img, name: "已生成图片：[描述]"`
-- 全屏预览保存按钮：文字为"保存"的按钮（点击图片打开全屏后出现）
+- 占位文字："询问 ChatGPT"（首页）或 "有问题，尽管问"（对话中）
+- 发送按钮：`button[aria-label="发送"]`（生成中变为 `aria-label="停止回答"`）
+- 图片反馈按钮：`button[aria-label*="喜欢"]` / `button[aria-label*="不喜欢"]`
+- 生成中进度：body 内会出现 "正在创建图像" + 百分比（如 "9%"）
+- 图片元素：`img[alt^="已生成图像"]`（blob URL，不能直接 fetch）
+- **全屏预览 dialog**：`dialog` 元素，内含 `button[aria-label="下载"]`、`button[aria-label="分享"]`
+- **下载按钮**：全屏 dialog 顶部 banner 里的"下载"按钮（**不是"保存"**）
 
 ## 前置检查
 
-1. 使用 `browser_tabs` 找到 ChatGPT 标签页
-2. 调用 `browser_snapshot(interactive: true)` 检查状态：
+1. 外部浏览器：先 `browser_connect_plugin()` 确认 Chrome 扩展已连接
+2. 内置浏览器（**不支持海外代理**，优先外部浏览器）：`browser_navigate` 到 chatgpt.com
+3. 调用 `browser_snapshot(interactive: true)` 检查状态：
    - 如果看到"登录"按钮 → 提示用户先在浏览器中登录
-   - 如果看到输入框和"我们先从哪里开始呢？" → 就绪
+   - 如果看到输入框和"我们从哪里开始？"（标题 h1）→ 就绪
 
-## ⚠️ 重要：输入框的正确操作方式
+## ⚠️ 重要：发送不能只靠 Enter
 
 **ChatGPT 的输入框是 contenteditable div，不是 textarea！** 直接设置 `.value` 无效，`browser_type` 也经常失败。
 
-**正确方式：使用 `browser_evaluate` + `document.execCommand('insertText')`**
+**正确方式：`execCommand('insertText')` 输入 → 点 `aria-label="发送"` 按钮**
 
 ```javascript
-// 找到输入框并聚焦
-const editableDiv = document.querySelector('div[contenteditable="true"][role="textbox"]');
-editableDiv.focus();
-
-// 输入文字（必须用 execCommand，不能直接设 value）
+// 1. 聚焦输入框 + 输入提示词（execCommand 是唯一稳定方式）
+const div = document.querySelector('div[contenteditable="true"][role="textbox"]');
+div.focus();
 document.execCommand('insertText', false, '你的提示词');
 
-// 发送：用 Enter 键触发
-editableDiv.dispatchEvent(new KeyboardEvent('keydown', {
+// 2. 发送：用 DOM 点 aria-label="发送" 的按钮（比 Enter 更稳）
+//    Enter 事件在外部浏览器桥接下可能被吞掉，实测 Enter 发出后页面没反应
+const sendBtn = Array.from(document.querySelectorAll('button'))
+  .find(b => b.getAttribute('aria-label') === '发送' && !b.disabled);
+if (sendBtn) { sendBtn.click(); return 'sent_via_button'; }
+
+// 兜底：尝试 Enter 键
+div.dispatchEvent(new KeyboardEvent('keydown', {
   key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true
 }));
+return 'sent_via_enter';
 ```
 
-> **为什么不用 `browser_type`？** ChatGPT 的输入框 ref 极易失效（页面动态重渲染导致 stale），用 `browser_evaluate` 直接操作 DOM 是最稳定的方式。
+> **为什么不只用 Enter？** 2026-12 TRAE Chrome 扩展实测：`dispatchEvent` 的 Enter 能触发输入但不一定提交（事件可能被 React 的 keydown handler 拦截或吞掉）。DOM 定位发送按钮点它是最稳的。**外部浏览器桥接场景下必须点按钮。**
 
-## 详细步骤（实战验证版）
+## 详细步骤（2026-12 实测验证版）
 
 ### 步骤 1：输入提示词并发送
 
-使用 `browser_evaluate` 一次性完成输入+发送：
+一次性完成输入+按钮点击（单 Exec 内执行）：
 
 ```javascript
-const editableDiv = document.querySelector('div[contenteditable="true"][role="textbox"]');
-if (editableDiv) {
-  editableDiv.focus();
-  document.execCommand('insertText', false, '生成一张[描述]的图片，[风格要求]');
-  editableDiv.dispatchEvent(new KeyboardEvent('keydown', {
-    key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true
-  }));
-  return 'sent';
+const div = document.querySelector('div[contenteditable="true"][role="textbox"]');
+if (!div) return { ok: false, error: 'input not found' };
+div.focus();
+document.execCommand('insertText', false, '帮我生成一张图片：一只橘猫坐在咖啡馆窗边，午后阳光洒进来，窗外有雨，氛围温馨治愈，电影感构图');
+const sendBtn = Array.from(document.querySelectorAll('button'))
+  .find(b => b.getAttribute('aria-label') === '发送' && !b.disabled);
+if (sendBtn) { sendBtn.click(); return { ok: true, sent: 'button' }; }
+div.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+return { ok: true, sent: 'enter' };
+```
+
+### 步骤 2：等待生成（⚠️ 不能用 `browser_wait_for`）
+
+**重要：`browser_wait_for` 在 Chrome 扩展桥接下有 ~30 秒硬限（原生超时），而生图通常 20–40 秒。**
+改用 **轮询 + 超时兜底** pattern（单 Exec 内 while 循环）：
+
+```javascript
+const MAX_WAIT = 90000;   // 90 秒硬限
+const POLL = 5000;        // 每 5 秒查一次
+const start = Date.now();
+
+while (Date.now() - start < MAX_WAIT) {
+  const stopBtn = !!Array.from(document.querySelectorAll('button'))
+    .find(b => (b.getAttribute('aria-label') || '').includes('停止'));
+  const favBtn = !!Array.from(document.querySelectorAll('button'))
+    .find(b => (b.getAttribute('aria-label') || '').includes('喜欢'));
+  const bigImg = !!Array.from(document.querySelectorAll('img'))
+    .find(i => i.naturalWidth > 800);
+
+  if (favBtn && !stopBtn) return { done: true, reason: 'favBtn' };
+  if (bigImg && !stopBtn) return { done: true, reason: 'bigImg' };
+  if (stopBtn) { /* 继续等 */ }
+
+  await new Promise(r => setTimeout(r, POLL));
 }
-return 'input not found';
+return { done: false, reason: 'timeout' };
 ```
 
-### 步骤 2：等待生成
+**完成信号**（满足任一）：
+- `stopBtn`（"停止回答"）消失 + `favBtn`（"喜欢此图片"）出现
+- 大尺寸 `img[naturalWidth>800]` 出现且 src 是 blob URL
 
-```
-等待循环（每次5秒，最多90秒）：
-  - 检查是否存在"停止回答"按钮 → 还在生成中
-  - 检查是否存在 img[alt*="已生成图片"] → 生成完成
-  - 检查是否存在"喜欢此图片"按钮 → 生成完成
-```
+**生成时间**：DALL-E 3 免费版通常 **20-40 秒**；会显示 "正在创建图像 X%" 进度。
 
-**生成时间**：通常 20-40 秒（DALL-E 3）
+### 步骤 3：下载图片（必须走全屏 dialog）
 
-### 步骤 3：下载图片
-
-**方式 1（推荐）：点击图片打开全屏，然后点"保存"按钮**
+**图片是 blob URL**（`blob:https://chatgpt.com/uuid`），无法直接 fetch 或右键另存为——必须通过全屏 dialog 里的"下载"按钮：
 
 ```javascript
-// 1. 点击图片打开全屏预览
-const img = document.querySelector('img[alt*="已生成图片"]');
-img.click();
+// 1. 用 alt 找到生成的大图，点击打开全屏
+const bigImg = document.querySelector('img[alt^="已生成图像"]');
+if (!bigImg) return { ok: false, reason: 'no image' };
+bigImg.click();
 
-// 2. 等待全屏加载（1-2秒）
-// 3. 找到并点击"保存"按钮
-const saveBtn = Array.from(document.querySelectorAll('button'))
-  .find(b => b.textContent?.trim() === '保存');
-saveBtn.click();
+// 2. 等 dialog 弹层加载
+await new Promise(r => setTimeout(r, 1500));
 
-// 4. 图片会下载到系统下载目录
+// 3. 在 dialog 内找 "下载" 按钮（不是 "保存"）
+const dialog = document.querySelector('dialog');
+const downloadBtn = dialog
+  ? Array.from(dialog.querySelectorAll('button'))
+      .find(b => b.getAttribute('aria-label')?.includes('下载') ||
+                 b.textContent?.trim() === '下载')
+  : null;
+if (!downloadBtn) return { ok: false, reason: 'no download btn' };
+
+downloadBtn.click();
+// dialog 会自动关闭，图片下载到系统 Downloads 目录
+// 文件名是中文描述性的，如 "雨窗咖啡馆里的慵懒猫咪.webp"
+return { ok: true, method: 'dialog_download' };
 ```
 
-**方式 2：通过"分享"按钮浮层下载**
+**下载路径**：系统 Downloads 目录；文件格式通常是 **WebP**；文件名是中文描述（如 `雨窗咖啡馆里的慵懒猫咪.webp`）。
 
-图片下方有"分享此图片"按钮，点击后弹出的浮层里有下载选项：
-
-```javascript
-// 找到"分享"按钮并点击
-const shareBtn = document.querySelector('button[aria-label*="分享此图片"]');
-shareBtn.click();
-
-// 等待浮层出现，然后找到下载按钮并点击
-// 下载按钮可能是"下载"或"保存图片"选项
-```
-
-> 💡 提示：下载按钮隐藏在分享按钮打开的浮层中，不需要打开全屏预览也能下载。
-
-**方式 3：提示用户手动保存（保底）**
-
-如果自动下载遇到困难，直接提示用户：
-> "图片已生成，请点击图片查看大图后右键选择'图片另存为'保存到本地。"
+**兜底方案**（自动下载失败时）：提示用户手动右键另存为，或截图说明 dialog 里有下载按钮。
 
 ## DALL-E 提示词模板
 
@@ -146,49 +168,52 @@ cyberpunk style, neon lights, futuristic, purple and blue tones.
 色彩协调，有视觉吸引力。
 ```
 
-## 常见问题
+## 常见问题（2026-12 实测踩坑）
 
 | 问题 | 解决方案 |
 |------|---------|
 | `browser_type` 报 element not found | 用 `browser_evaluate` + `execCommand('insertText')` 代替 |
-| 输入了文字但按 Enter 没反应 | 确认操作的是 `div[contenteditable="true"]` 而不是 textarea |
-| "更多操作"菜单里没有下载 | 不要用"更多操作"，下载按钮在"分享"浮层里，或开全屏后点"保存" |
-| 生成速度慢 | DALL-E 3 通常需要 20-40 秒，耐心等待 |
-| 图片不显示 | 刷新页面重试，或检查网络连接 |
-| 提示"生成图片失败" | 调整提示词，避免敏感内容；重试一次 |
-| ref 频繁失效（stale element） | 用 `browser_evaluate` 直接 querySelector，不要缓存 ref |
-| 只生成了1张图 | 在提示词中明确说"生成2张/4张不同角度的图片" |
+| Enter 发出了但页面没反应 | **外部浏览器桥接下必须点 `aria-label="发送"` 按钮**，Enter 可能被 React 吞掉 |
+| `browser_wait_for` 超时 | Chrome 扩展桥接 ~30s 硬限，用轮询 while + `await new Promise(r => setTimeout(r, 5000))` |
+| 图片是 blob URL 无法下载 | 点大图 → 全屏 dialog 弹层 → 找"下载"按钮（不是"保存"） |
+| "保存"按钮找不到 | ChatGPT 新版改叫 **"下载"**，文字在 dialog 顶部 banner 里 |
+| 内置浏览器打不开 chatgpt.com | **不走系统代理**，需用外部 Chrome 扩展（复用系统代理 + 登录态） |
+| Clash 节点挂了，代理不可用 | 内置和外部浏览器都受影响，先检查 ClashX 节点连通性 |
+| ref 频繁失效（stale element） | 用 `browser_evaluate` 直接 `querySelector`，不要缓存 ref |
+| 生成失败 | 提示词太长/敏感/含中文字面量（DALL-E 3 偏好英文）；重试一次或改提示词 |
+| 免费版额度耗尽 | 侧边栏会显示，等刷新时间或换账号 |
 
-## 快速参考：生图操作 JS 片段
+## 快速参考：2026-12 实测可用的 JS 片段
 
-把这段代码直接丢给 `browser_evaluate` 就能完成一次生图：
-
+**输入 + 发送**（丢给 `browser_evaluate` / `external_browser_evaluate`）：
 ```javascript
-// 输入+发送
 const div = document.querySelector('div[contenteditable="true"][role="textbox"]');
+if (!div) return { ok: false, err: 'no input' };
 div.focus();
-document.execCommand('insertText', false, '生成一张可爱的小猫图片，卡通风格');
-div.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
-return 'sent';
+document.execCommand('insertText', false, '帮我生成一张图片：[描述]');
+const sb = Array.from(document.querySelectorAll('button'))
+  .find(b => b.getAttribute('aria-label') === '发送' && !b.disabled);
+if (sb) sb.click(); else div.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
+return { ok: true };
 ```
 
-检查是否生成完成：
+**检查生图状态**：
 ```javascript
-const img = document.querySelector('img[alt*="已生成图片"]');
-const stopBtn = Array.from(document.querySelectorAll('button'))
-  .find(b => b.getAttribute('aria-label')?.includes('停止'));
-return JSON.stringify({ done: !!img && !stopBtn, hasImage: !!img, generating: !!stopBtn });
+const stop = !!Array.from(document.querySelectorAll('button')).find(b => (b.getAttribute('aria-label') || '').includes('停止'));
+const fav = !!Array.from(document.querySelectorAll('button')).find(b => (b.getAttribute('aria-label') || '').includes('喜欢'));
+const big = !!Array.from(document.querySelectorAll('img')).find(i => i.naturalWidth > 800);
+return { generating: stop, done: (fav || big) && !stop, favBtn: fav, bigImg: big };
 ```
 
-下载图片：
+**下载（全屏 dialog 路径）**：
 ```javascript
-const img = document.querySelector('img[alt*="已生成图片"]');
-img.click();
-// 等待1秒后
-setTimeout(() => {
-  const saveBtn = Array.from(document.querySelectorAll('button'))
-    .find(b => b.textContent?.trim() === '保存');
-  saveBtn?.click();
-}, 1000);
-return 'downloading';
+const img = document.querySelector('img[alt^="已生成图像"]');
+img?.click();
+await new Promise(r => setTimeout(r, 1500));
+const dl = document.querySelector('dialog')
+  ? Array.from(document.querySelector('dialog').querySelectorAll('button'))
+      .find(b => b.getAttribute('aria-label')?.includes('下载') || b.textContent?.trim() === '下载')
+  : null;
+if (dl) { dl.click(); return 'downloading'; }
+return 'no dialog';
 ```
