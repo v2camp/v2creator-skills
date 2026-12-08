@@ -8,7 +8,7 @@ const execFileAsync = promisify(execFile);
 
 export type Vendor = "official" | "third-party";
 export type RiskLevel = "low" | "medium" | "high";
-export type Platform = "xhs" | "wechat" | "feishu" | "douyin";
+export type Platform = "xhs" | "wechat" | "feishu" | "douyin" | "gemini" | "chatgpt";
 export type TriState = boolean | "unknown";
 
 export interface PlatformCheck {

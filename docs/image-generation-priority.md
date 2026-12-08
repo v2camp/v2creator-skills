@@ -52,6 +52,19 @@
 - 直接描述图片需求，AI 会自动操作浏览器完成生图和下载
 - 不需要命令行调用，自然语言交互即可
 
+**配好一次即可（五阶段）：**
+
+```bash
+./vc-run vc-web-ai check     # 探测 Chrome / profile
+./vc-run vc-web-ai login     # 专用窗口登录 Gemini / ChatGPT（一次性）
+./vc-run vc-web-ai smoke     # 真实生成一张图验证链路
+./vc-run vc-web-ai generate --prompt "…" --image out.png   # 日常生图
+./vc-run vc-web-ai inspect --platform gemini               # UI 改版后取 DOM 快照
+```
+
+完整上手、故障排查、降级模式（`--no-sandbox`）说明见
+[vc-web-ai/references/user-guide.md](../skills/vc-web-ai/references/user-guide.md)。
+
 ---
 
 ### vc-imagine（官方 API，次选）

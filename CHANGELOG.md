@@ -1,5 +1,19 @@
 # 更新日志
 
+## 3.11.0 - 2026-12-08
+
+### 新增
+
+- **`vc-web-ai` 从 prompt 驱动升级为可执行通道**：新增 `check` / `login` / `smoke` / `generate` / `inspect` 五个子命令，与四个发布 skill 同一套「阶段 + 成功判据 + 失败下一步」写法（五阶段：探测 → 登录 → 验证 → 生图 → 维护）。
+- **`scripts/lib/web-ai-checks.ts`**：`checkWebAi` / `smokeWebAi` 复用 `PlatformCheck` / `SmokeResult` 结构（`Platform` 增加 `gemini` / `chatgpt`），未就绪时输出可执行的 `nextSteps`；配 13 项假依赖测试。
+- **`skills/vc-web-ai/scripts/lib/web-ai-browser.ts`**：基于 `vc-chrome-cdp` 的浏览器驱动，含专用 profile 管理、登录态探测、提示词输入、图片响应体抓取（`Network.getResponseBody`）与 DOM 抓取兜底。
+- **`references/user-guide.md`**：面向用户的上手引导与故障排查表，含「降级模式」安全说明与 UI 改版的维护步骤。
+
+### 修复
+
+- **宿主禁止 Chrome 子进程建 sandbox 时 renderer 假死**：表现为 `Page.navigate` 正常、`Page.enable` / `Runtime.evaluate` 全部超时（日志 `sandbox initialization failed: Operation not permitted`）。`openBrowser` 现在先探 renderer，不通则自动用 `--no-sandbox --in-process-gpu` 重启并打印降级告警。
+- **中文界面下登录态误判**：旧判定只认 `Sign in`，Gemini 已登录页与未登录页都可能带输入框，会把未登录误判为已登录。改为同时识别「登录 / 登录即可保存活动记录 / Log in / Sign up」，以上下文文本为准。
+
 ## 3.10.0 - 2026-12-07
 
 ### 新增
