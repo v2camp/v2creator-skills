@@ -58,7 +58,7 @@ All commands use `./vc-run vc-imagine main`.
 For detailed provider models, environment variables, and advanced configuration, see:
 
 - [references/providers-and-models.md](references/providers-and-models.md) - **Full Model List & Provider Details**
-- [references/environment-variables.md](references/environment-variables.md) - **API Key & Config Variables**
+- [references/environment-variables.md](../../docs/env-reference.md) - **API Key & Config Variables**
 - [references/config/preferences-schema.md](references/config/preferences-schema.md) - **EXTEND.md Options**
 - [references/batch-format.md](references/batch-format.md) - **Batch JSON Schema**
 - [vc-styles 统一风格库](../vc-styles/references/catalog.md) - **49+ 种预设视觉风格，可直接用于 --prompt**

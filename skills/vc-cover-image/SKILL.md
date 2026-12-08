@@ -10,7 +10,7 @@ Generates elegant cover images with 5-dimensional customization (Type, Palette, 
 
 ## Usage
 
-本 skill 通过 AI 对话调用（prompt 驱动，无 CLI 脚本）。在对话中给出文章与风格参数即可，例如「用 vc-cover-image 为 article.md 生成封面，palette warm」。Image generation is delegated to the available image generation skill (default: `vc-imagine`).
+本 skill 通过 AI 对话调用（prompt 驱动，无 CLI 脚本）。在对话中给出文章与风格参数即可，例如「用 vc-cover-image 为 article.md 生成封面，palette warm」。Image generation is delegated to the available image generation skill: prefer `vc-web-ai` (free browser-based, no key), fall back to `vc-imagine` when an image API key is configured.
 
 ## Intents
 
@@ -22,7 +22,6 @@ Generates elegant cover images with 5-dimensional customization (Type, Palette, 
 
 For detailed technical specifications, dimensions, and workflow rules, see:
 
-- [references/technical-spec.md](references/technical-spec.md) - **Full Technical Documentation**
 - [references/workflow/](references/workflow/) - **Workflow & Confirmation Rules**
 - [references/workflow/image-generation-convention.md](references/workflow/image-generation-convention.md) - **Image Generation Backend Convention**
 - [references/palettes/](references/palettes/) - **Color Palette Gallery**

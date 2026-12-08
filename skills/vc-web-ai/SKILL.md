@@ -18,17 +18,23 @@ description: >-
 
 ## 前置检查（重要）
 
-**在开始操作前，必须先检查可用的浏览器 MCP 工具：**
+**在开始操作前，按下面的顺序探测可用的浏览器能力；用第一个能用的，不要假设某个固定工具名存在：**
 
-1. **优先使用 IDE 内置浏览器工具**：
-   - 检查是否存在 `integrated_browser` MCP 服务器
-   - 检查是否有以下工具可用：`browser_tabs`、`browser_navigate`、`browser_snapshot`、`browser_click`、`browser_type`
-   - **TRAE 等主流 AI IDE 已内置此工具，无需额外安装**
+1. **IDE 内置浏览器工具**
+   - 找是否存在 `browser_tabs` / `browser_navigate` / `browser_snapshot` / `browser_click` / `browser_type`
+   - TRAE、Cursor 等内置了这套工具，无需安装
 
-2. **如果内置工具不存在，再考虑安装外部 MCP**：
-   - 备选方案 1：`@playwright/mcp`（Microsoft 官方维护）
-   - 备选方案 2：`@anthropic/browser-use`（如可用）
-   - 参考 `references/mcp-setup.md` 查看安装配置指南
+2. **宿主的浏览器控制 / 桌面控制能力**
+   - 例如 WorkBuddy 的 Browser Use、电脑控制（Computer Use），或宿主提供的其它 `browser_*` 等价工具
+   - 工具名不同但能力相同即可用：能开标签页、能点、能输入、能截图/读页面
+
+3. **外部浏览器 MCP**
+   - `@playwright/mcp`（微软官方维护），配置见 `references/mcp-setup.md`
+
+4. **全都不可用 → 手动兜底（不要卡住）**
+   - 仍然完成本 skill 的前半段：产出每张图的最终提示词文件（含风格、比例、负面词）
+   - 把提示词和"打开 Gemini → 粘贴 → 下载"的步骤交给用户，明确告知需要手动保存到哪个路径
+   - 不要因为无法自动化就放弃整条配图链路，也不要伪造"已生成"
 
 ## 使用前准备
 

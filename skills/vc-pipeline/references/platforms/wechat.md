@@ -206,12 +206,17 @@ A: 调整 vc-cover-image 的 prompt，强调文字可读性，或换用更大字
 #### 详细操作步骤
 
 1. **准备素材**：收集 `draft/content.md` 和 `visuals/` 下的配图信息
-2. **调用 vc-format-markdown**：
-   - 将 Markdown 转换为公众号友好的排版格式
-   - 自动插入配图（按 visuals 阶段规划的位置）
-   - 添加图注（caption）
-   - 应用公众号排版规范（字号、行距、段落间距、引用样式等）
-3. **输出格式化文件**：保存到 `review/formatted.md`
+2. **调用 vc-format-markdown**（默认不改原稿，输出 `{name}-formatted.md`）：
+   ```bash
+   ./vc-run vc-format-markdown main draft/content.md
+   # -> draft/content-formatted.md
+   ```
+   随后自行完成：按 visuals 阶段规划的位置插入配图、补图注、套用公众号排版规范（字号、行距、段落间距、引用样式）。
+3. **输出格式化文件**：把上一步产物放到 `review/formatted.md`
+   ```bash
+   mv draft/content-formatted.md review/formatted.md
+   ```
+   不要用 `--in-place` 覆盖 `draft/content.md`——原稿要留作回退依据。
 4. **Checkpoint**：用户确认排版效果
 
 #### 排版格式化 Checkpoint 清单

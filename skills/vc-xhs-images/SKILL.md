@@ -10,7 +10,7 @@ Breaks down content into eye-catching infographic series (2-10 images) optimized
 
 ## Usage
 
-本 skill 通过 AI 对话调用（prompt 驱动，无 CLI 脚本）。在对话中给出文章与风格参数即可，例如「用 vc-xhs-images 把 article.md 拆成小红书图片，style notion」。Image generation is delegated to the available image generation skill (default: `vc-imagine`).
+本 skill 通过 AI 对话调用（prompt 驱动，无 CLI 脚本）。在对话中给出文章与风格参数即可，例如「用 vc-xhs-images 把 article.md 拆成小红书图片，style notion」。Image generation is delegated to the available image generation skill: prefer `vc-web-ai` (free browser-based, no key), fall back to `vc-imagine` when an image API key is configured.
 
 ## Intents
 

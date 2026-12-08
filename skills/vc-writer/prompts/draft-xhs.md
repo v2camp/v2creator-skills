@@ -225,10 +225,10 @@ images:
    - 生成 frontmatter（style、image_count 等）
    - 自动生成 slug 和 filename
 
-3. **调用 vc-xhs-images skill**：
-   ```bash
-   ./vc-run vc-xhs-images main outline.md --yes
-   ```
+3. **交接给 vc-xhs-images**（对话驱动，**没有 CLI 入口**）：
+   把 `outline.md` 的路径和风格诉求说出来即可，例如「用 vc-xhs-images 按 outline.md 生成 9 张图」。
+   不要执行 `./vc-run vc-xhs-images ...`，该脚本不存在。
+   出图通道：零配置走 `vc-web-ai` 逐张网页生图；已配图片 API Key 时可用 `vc-imagine` 批量。
 
 4. **收集输出**：
    - 图片默认输出到工作目录下，文件名如 `01-cover-xxx.png`

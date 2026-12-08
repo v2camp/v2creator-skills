@@ -1,7 +1,7 @@
 ---
 name: vc-content-review
 description: >-
-  Audits an article before publishing. Runs three passes — compliance (platform red lines), factcheck (numbers/quotes/links via agent-reach), and link-health — then emits a Markdown report with severity-tagged issues. Tuned per platform (wechat | xhs). Does not rewrite the article. Use when user asks to "审一下这篇", "review this article", "检查合规", "fact check", "敏感词检查", or before any vc-publish-wechat / vc-publish-xhs invocation. Note: XHS platform red-line rules are TODO — currently performs generic compliance checks for XHS. [Beta]
+  Audits an article before publishing. Runs three passes — compliance (platform red lines), factcheck (numbers/quotes/links via the host's search tool), and link-health — then emits a Markdown report with severity-tagged issues. Tuned per platform (wechat | xhs). Does not rewrite the article. Use when user asks to "审一下这篇", "review this article", "检查合规", "fact check", "敏感词检查", or before any vc-publish-wechat / vc-publish-xhs invocation. Note: XHS platform red-line rules are TODO — currently performs generic compliance checks for XHS. [Beta]
 version: 0.2.0
 ---
 
@@ -36,7 +36,7 @@ This skill is driven via prompt orchestration. Invoke it by describing what you 
 ## Intents
 
 - **Compliance Audit**: Check for platform-specific red lines (politics, medical, shadowban terms).
-- **Fact-checking**: Verify numbers, entities, and claims via web search (`agent-reach`).
+- **Fact-checking**: Verify numbers, entities, and claims via the host's web search tool (with graceful degradation when none is available — see `prompts/factcheck.md` Step 0).
 - **Link Health**: Verify URL reachability and accessibility.
 
 ## Progressive Disclosure

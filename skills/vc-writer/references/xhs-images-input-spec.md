@@ -117,10 +117,13 @@ vc-xhs-images 对接入的 image spec 有以下校验要求，vc-writer 输出�
 
 ## 6. 下游调用方式
 
-vc-writer 输出 image spec 后，转换为 vc-xhs-images 的 outline 格式，再调用：
+vc-writer 输出 image spec 后，转换为 vc-xhs-images 的 outline 格式，然后在对话里交给它：
 
-```bash
-./vc-run vc-xhs-images main outline.md --yes
 ```
+用 vc-xhs-images 按 outline.md 生成小红书图片，style notion
+```
+
+vc-xhs-images 是 prompt 驱动的 skill，没有 `./vc-run vc-xhs-images ...` 脚本；
+出图通道为零配置的 `vc-web-ai`（首选）或已配 Key 的 `vc-imagine`（批量）。
 
 > 注：具体的 outline 格式、转换逻辑和生成流程，请参考 vc-xhs-images skill 的官方文档。

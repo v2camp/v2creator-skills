@@ -10,7 +10,7 @@
 | 2（次选） | 官方 API | `vc-imagine` | 需要特定尺寸/Key 时使用 |
 
 
-完整策略文档：[../../../../docs/image-generation-priority.md](../../../../../docs/image-generation-priority.md)
+完整策略文档：[../../../../docs/image-generation-priority.md](../../../../docs/image-generation-priority.md)
 
 ## Decision Flow
 

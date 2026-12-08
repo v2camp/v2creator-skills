@@ -225,9 +225,9 @@ Writer Draft 输出
   写入 outline.md 文件
        │
        ▼
-  调用 vc-xhs-images skill
+  调用 vc-xhs-images skill（对话驱动，无 CLI）
        │
-       └─► ./vc-run vc-xhs-images main outline.md --yes
+       └─► 把 outline.md 路径与风格诉求交给它
 ```
 
 ### 4.3 详细操作步骤
@@ -285,18 +285,22 @@ def convert_image_spec(spec, index, total):
 
 按 `vc-xhs-images/references/workflows/outline-template.md` 格式写入 `outline.md`。
 
-**Step 4: 调用 vc-xhs-images**
+**Step 4: 交接给 vc-xhs-images（对话驱动）**
 
-```bash
-cd /path/to/project
-./vc-run vc-xhs-images main outline.md --yes
+vc-xhs-images 没有 CLI 入口，`./vc-run vc-xhs-images main outline.md --yes` 这个命令不存在，不要执行。
+在对话里说清楚即可：
+
+```
+用 vc-xhs-images 按 /path/to/project/outline.md 生成。
 ```
 
-> 注意：`--yes` 跳过交互确认，适合自动化流水线。如需人工审核风格，可省略。
+出图通道：零配置走 `vc-web-ai`（逐张网页生图）；已配图片 API Key 时用
+`./vc-run vc-imagine main --batchfile <batch.json>` 批量。
 
 **Step 5: 收集输出**
 
-vc-xhs-images 生成的图片默认输出到当前目录的 `outputs/` 或工作目录中，具体路径见 vc-xhs-images 文档。
+输出目录在对话里约定（默认与 `outline.md` 同级的 `images/`，或沿用 pipeline 的 `attachments/`）；
+vc-xhs-images 不写死 `outputs/` 之类的路径。生成完按 `NN-{type}-{slug}.png` 的文件名回填正文引用。
 
 ---
 

@@ -9,7 +9,7 @@
 | 1（首选） | 网页 AI | `vc-web-ai` | 免费，效果好，优先使用 |
 | 2（次选） | 官方 API | `vc-imagine` | 批量/需要 Key 时使用 |
 
-完整策略文档：[../../../docs/image-generation-priority.md](../../../../docs/image-generation-priority.md)
+完整策略文档：[../../../docs/image-generation-priority.md](../../../docs/image-generation-priority.md)
 
 ## Decision Flow
 

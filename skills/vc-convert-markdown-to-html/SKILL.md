@@ -36,5 +36,4 @@ All commands use `./vc-run vc-convert-markdown-to-html main`.
 For detailed theme galleries, citation rules, and supported Markdown features, see:
 
 - [references/themes-and-features.md](references/themes-and-features.md) - **Theme List & Supported Syntax**
-- [references/preferences.md](references/preferences.md) - **EXTEND.md & Color Presets**
-- [references/technical-details.md](references/technical-details.md) - **JSON Output & Conflict Handling**
+- [references/technical-details.md](references/technical-details.md) - **JSON Output, Image Placeholders & Conflict Handling**

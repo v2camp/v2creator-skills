@@ -903,13 +903,18 @@ checkpoint  status = in_progress
 
 ### 续跑命令示例
 
-```bash
-# 自动找到最近的 pipeline 并继续
-./vc-run vc-pipeline resume
+本 skill 是 prompt 驱动，没有 CLI 脚本（`./vc-run vc-pipeline resume` 不存在）。续跑靠读状态文件：
 
-# 指定阶段恢复
-./vc-run vc-pipeline resume --stage writing
+```bash
+# 1) 找到最近一次 pipeline 的状态文件
+ls -1t .super/*/state.json | head -1
+
+# 2) 把内容读进上下文，按 stages 判断断点继续
+cat .super/<项目标题>/state.json
 ```
+
+然后在对话里说「继续上次的 pipeline」，或指定阶段：「从 writing 阶段恢复」。
+恢复规则见上文「续跑行为」表。
 
 ---
 
