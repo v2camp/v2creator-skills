@@ -50,6 +50,9 @@ v2creator-skills 的核心是 Markdown 文件 + TypeScript 脚本，**不绑定�
 
 ✅ 完成！不需要配置任何 API Key，就可以免费生成 Nano Banana 风格的高质量图片。
 
+> 前提：宿主 IDE 能控制浏览器（内置浏览器 / Browser Use / Playwright MCP 任一）。
+> 都不具备时自动降级为「产出提示词 + 手动粘贴下载」，不会卡住流程。
+
 （备选）也可以登录 https://chatgpt.com/ 使用 DALL-E 生图。
 
 ### 3. 开始创作
@@ -238,7 +241,7 @@ A: 支持 **小红书**、**微信公众号**、**飞书（知识库/云文档�
 | [IDE 兼容性说明](docs/ide-compatibility.md) | 各 AI IDE 支持情况和配置方法 |
 | [图片生成优先级](docs/image-generation-priority.md) | 免费网页生图 / API 生图的选择策略 |
 | [快速上手](docs/quickstart.md) | 更详细的安装和配置教程 |
-| [流水线说明](docs/pipeline.md) | 全流程 6 个阶段的工作原理 |
+| [流水线说明](docs/pipeline.md) | 内容飞轮 6 个阶段（`vc-pipeline` 实际执行 5 个 stage） |
 | [环境变量参考](docs/env-reference.md) | 所有 API Key 和配置项说明 |
 | [视觉 Skill 选择指南](docs/visuals.md) | 不同场景用什么配图 Skill |
 | [创建新 Skill](docs/creating-skills.md) | 如何为 v2creator 贡献新 Skill |

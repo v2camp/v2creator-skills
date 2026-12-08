@@ -2,6 +2,9 @@
 
 v2creator 的完整创作流程由 6 个阶段组成，形成一个数据驱动的闭环飞轮。`vc-pipeline` 串联全流程，支持微信公众号和小红书双平台。
 
+> 6 个阶段是飞轮视角（第 6 个是发布后回到选题）。`vc-pipeline` 的 Stage 是 5 个：
+> mining → writing → visuals|imaging → review → publishing，与下方 Stage 3 的「按需组合」对应。
+
 ```
 vc-content-mining
     ↓ 选题清单
@@ -55,8 +58,8 @@ vc-content-mining（下一轮，基于发布效果迭代选题）
 | 压缩图片 | `vc-compress-image` | `./vc-run vc-compress-image main image.png` |
 
 > **注意：`vc-article-illustrator` 与 `vc-imagine` 的两步流程**
-> 1. `./vc-run vc-article-illustrator build-batch --input article.md` → 生成 `output-dir/prompts/batch.json`
-> 2. `./vc-run vc-imagine build-batch --batchfile output-dir/prompts/batch.json` → 生成所有配图
+> 1. `./vc-run vc-article-illustrator build-batch --outline outline.md --prompts prompts --output prompts/batch.json --images-dir attachments` → 生成 `prompts/batch.json`
+> 2. `./vc-run vc-imagine main --batchfile prompts/batch.json` → 生成所有配图
 
 ---
 

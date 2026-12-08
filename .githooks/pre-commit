@@ -8,3 +8,6 @@ echo "Running version consistency check..."
 node scripts/verify-version-sync.mjs
 
 echo "Version check passed."
+
+echo "Running doc guard..."
+node scripts/check-doc-links.mjs

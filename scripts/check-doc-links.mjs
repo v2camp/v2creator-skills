@@ -48,7 +48,13 @@ const brokenCommands = [];
 let linkCount = 0;
 let commandCount = 0;
 
-for (const file of walkMarkdown(path.join(root, "skills"))) {
+const files = [
+  ...walkMarkdown(path.join(root, "skills")),
+  ...walkMarkdown(path.join(root, "docs")),
+  ...["README.md", "AGENTS.md", "CHANGELOG.md"].map((name) => path.join(root, name)).filter((p) => fs.existsSync(p)),
+];
+
+for (const file of files) {
   const rel = path.relative(root, file);
   const content = fs.readFileSync(file, "utf8");
   const lines = content.split("\n");
@@ -73,11 +79,13 @@ for (const file of walkMarkdown(path.join(root, "skills"))) {
           brokenLinks.push({ file: rel, line: i + 1, target });
         }
       }
-      return;
     }
 
-    // --- 2. 代码块里的 vc-run 命令 ---
-    if (/^\s*#/.test(rawLine)) return; // 注释掉/标注暂不可用的示例不算
+    // --- 2. vc-run 命令：围栏内与行内反引号都要查 ---
+    // 注释掉的示例（# 开头）只可能在围栏里，正文里的 # 是标题。
+    if (inFence && /^\s*#/.test(rawLine)) return;
+    // 警告语境里引用的命令本身就是错的，文档已在说明它不存在。
+    if (/不存在|不要执行|暂不可用/.test(rawLine)) return;
     const cmdRe = /vc-run\s+([a-z0-9-]+)\s+([a-z0-9-]+)/g;
     let c;
     while ((c = cmdRe.exec(rawLine))) {

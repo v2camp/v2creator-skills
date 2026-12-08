@@ -39,8 +39,8 @@ v2creator 有 3 个视觉内容生成 skill。本文帮助你快速选择合适�
 - 最终输出带 Markdown 路径的图片集，可直接嵌入文章
 
 **两步流程（重要）：**
-1. `./vc-run vc-article-illustrator build-batch --input article.md` → 生成 `output-dir/prompts/batch.json`
-2. `./vc-run vc-imagine build-batch --batchfile output-dir/prompts/batch.json` → 生成全部配图
+1. `./vc-run vc-article-illustrator build-batch --outline outline.md --prompts prompts --output prompts/batch.json --images-dir attachments` → 生成 `prompts/batch.json`
+2. `./vc-run vc-imagine main --batchfile prompts/batch.json` → 生成全部配图
 
 **不适合：** 只需要一张封面、或内容以数据为主的场景。
 
