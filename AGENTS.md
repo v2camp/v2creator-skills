@@ -54,7 +54,12 @@ v2creator-skills 的核心资产（SKILL.md Markdown 文档 + TypeScript scripts
 ```bash
 npm test                  # 通过 node:test 运行所有测试
 npm run test:coverage     # 带覆盖率报告的测试
+npm run check:docs        # 文档守卫：SKILL 里的相对链接与 vc-run 命令必须真实存在
 ```
+
+改完任何 `SKILL.md` / `references/*.md` 后必须跑 `npm run check:docs`。
+它挡两类真实事故：链接指向不存在的文件（渐进式披露加载失败）、文档里写了一个不存在的
+`./vc-run <skill> <script>`（模型照抄后必然报错）。
 
 TypeScript 通过 Bun 运行（无需构建步骤）。运行时检测：优先 `bun`，备选 `npx -y bun`。
 

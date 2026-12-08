@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from "fs";
+import path from "node:path";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkCjkFriendly from "remark-cjk-friendly";
@@ -14,11 +15,15 @@ export interface FormatOptions {
   quotes?: boolean;
   spacing?: boolean;
   emphasis?: boolean;
+  /** 写回原文件而非生成 {name}-formatted.md。默认 false，保护原稿。 */
+  inPlace?: boolean;
 }
 
 export interface FormatResult {
   success: boolean;
   filePath: string;
+  /** 实际写入的路径；默认是 {name}-formatted.md，inPlace 时为 filePath。 */
+  outputPath: string;
   quotesFixed: boolean;
   spacingApplied: boolean;
   emphasisFixed: boolean;
@@ -29,6 +34,7 @@ const DEFAULT_OPTIONS: Required<FormatOptions> = {
   quotes: false,
   spacing: true,
   emphasis: true,
+  inPlace: false,
 };
 
 function decodeHtmlEntities(text: string): string {
@@ -84,15 +90,24 @@ function formatMarkdownContent(
   return result;
 }
 
+function resolveOutputPath(filePath: string, inPlace: boolean): string {
+  if (inPlace) return filePath;
+  const ext = path.extname(filePath);
+  const base = filePath.slice(0, filePath.length - ext.length);
+  return `${base}-formatted${ext}`;
+}
+
 export function formatMarkdown(
   filePath: string,
   options?: FormatOptions
 ): FormatResult {
   const opts: Required<FormatOptions> = { ...DEFAULT_OPTIONS, ...options };
+  const outputPath = resolveOutputPath(filePath, opts.inPlace);
 
   const result: FormatResult = {
     success: false,
     filePath,
+    outputPath,
     quotesFixed: false,
     spacingApplied: false,
     emphasisFixed: false,
@@ -105,14 +120,14 @@ export function formatMarkdown(
     result.quotesFixed = opts.quotes;
     result.emphasisFixed = opts.emphasis;
 
-    writeFileSync(filePath, formattedContent, "utf-8");
+    writeFileSync(outputPath, formattedContent, "utf-8");
 
     if (opts.spacing) {
-      result.spacingApplied = applyAutocorrect(filePath);
+      result.spacingApplied = applyAutocorrect(outputPath);
     }
 
     result.success = true;
-    console.log(`✓ Formatted: ${filePath}`);
+    console.log(`✓ Formatted: ${outputPath}`);
   } catch (error) {
     result.error = error instanceof Error ? error.message : String(error);
     console.error(`✗ Format failed: ${result.error}`);
@@ -140,6 +155,8 @@ function parseArgs(args: string[]): { filePath: string; options: FormatOptions }
       options.emphasis = true;
     } else if (arg === "--no-emphasis") {
       options.emphasis = false;
+    } else if (arg === "--in-place" || arg === "-i") {
+      options.inPlace = true;
     } else if (arg === "--help" || arg === "-h") {
       console.log(`Usage: npx -y bun scripts/main.ts <file.md> [options]
 
@@ -150,10 +167,18 @@ Options:
       --no-spacing   Do not add CJK/English spacing
   -e, --emphasis     Fix CJK emphasis punctuation issues (default: true)
       --no-emphasis  Do not fix CJK emphasis issues
+  -i, --in-place     Overwrite the input file (default: write {name}-formatted.md)
   -h, --help         Show this help message`);
       process.exit(0);
-    } else if (!arg.startsWith("-")) {
+    } else if (arg.startsWith("-")) {
+      console.error(`Unknown option: ${arg}`);
+      console.error("Use --help for the option list.");
+      process.exit(1);
+    } else if (!filePath) {
       filePath = arg;
+    } else {
+      console.error(`Unexpected argument: ${arg}`);
+      process.exit(1);
     }
   }
 

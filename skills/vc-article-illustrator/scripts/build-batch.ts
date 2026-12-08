@@ -7,8 +7,8 @@ type CliArgs = {
   promptsDir: string | null;
   outputPath: string | null;
   imagesDir: string | null;
-  provider: string;
-  model: string;
+  provider: string | null;
+  model: string | null;
   aspectRatio: string;
   quality: string;
   jobs: number | null;
@@ -29,8 +29,8 @@ Options:
   --prompts <path>     Path to prompts directory
   --output <path>      Path to output batch.json
   --images-dir <path>  Directory for generated images
-  --provider <name>    Provider for imagine batch tasks (default: replicate)
-  --model <id>         Model for imagine batch tasks (default: google/nano-banana-pro)
+  --provider <name>    Provider for imagine batch tasks (default: auto-detect)
+  --model <id>         Model for imagine batch tasks (default: provider default)
   --ar <ratio>         Aspect ratio for all tasks (default: 16:9)
   --quality <level>    Quality for all tasks (default: 2k)
   --jobs <count>       Recommended worker count metadata (optional)
@@ -43,8 +43,8 @@ function parseArgs(argv: string[]): CliArgs {
     promptsDir: null,
     outputPath: null,
     imagesDir: null,
-    provider: "replicate",
-    model: "google/nano-banana-pro",
+    provider: null,
+    model: null,
     aspectRatio: "16:9",
     quality: "2k",
     jobs: null,
@@ -136,8 +136,10 @@ async function main(): Promise<void> {
       id: `illustration-${String(entry.index).padStart(2, "0")}`,
       promptFiles: [promptFile],
       image: path.join(imageDir, entry.filename),
-      provider: args.provider,
-      model: args.model,
+      // 仅当显式指定时才写入 provider/model；否则留给 vc-imagine 自动检测，
+      // 避免在零配置环境下把任务锁死到需要付费 Key 的 provider。
+      ...(args.provider ? { provider: args.provider } : {}),
+      ...(args.model ? { model: args.model } : {}),
       ar: args.aspectRatio,
       quality: args.quality,
     });

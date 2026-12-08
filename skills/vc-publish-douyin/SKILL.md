@@ -32,12 +32,17 @@ metadata:
 | 1 安装 | `./vc-run vc-publish-douyin check` | `installed: true` | 按 `nextSteps` 跑官方 install.sh |
 | 2 配置 | `auth login --begin` → 扫码 → `--complete` | `logged_in: true` | 重新扫码 |
 | 3 验证 | `./vc-run vc-publish-douyin smoke` | `authenticated: true` | 重新登录 |
-| 4 选题 | `search all / video / users` | 拿到候选选题 | 换关键词 |
-| 5 发布 | `video upload` → `upload-image` → `publish` | 返回作品 ID | 降手动 |
-| 6 互动 | `comment list` / `reply-list` / `reply` | 回复成功 | 确认登录态 |
+| 4 选题 | `search all / video / users`（需 CLI 暴露 `search`） | 拿到候选选题 | 无则改用 `video list` 做自有内容复盘 |
+| 5 发布 | `video upload` → `upload-image` → `publish`（需 CLI 暴露 `publish`） | 返回作品 ID | 无则改走网页后台 |
+| 6 互动 | `comment list` / `reply-list` / `reply`（需 CLI 暴露 `comment`） | 回复成功 | 无则后台手动处理 |
 | 7 统计 | `./vc-run vc-publish-douyin stats` / `video list` | `metrics` 非空 | 看 `limitations` |
 | 8 维护 | `auth status` / `auth login --begin` | 登录态有效 | 重新扫码 |
 
+> **能力闸门（先跑 `check`）**：`check` 会执行 `douyin-open-cli --help` 并输出 `capabilities: { publish, interaction, search }`。
+> 官方宣传 37 条命令，但发行包与授权档位不同，实测存在**只读版**（只有 `auth` / `video list|get|text|parse` / `user` / `self`）。
+> 任一能力为 `false` 时**不要反复试命令**：直接告知用户该发行包只读，发布改走抖音创作服务平台网页后台，
+> 本 skill 退化为「选题素材 + 文案 + 数据复盘」。
+>
 > 发布先 `--dry-run` 预览，用户确认后再加 `--yes`；完整流程与确认闸门见 [references/publish-workflow.md](references/publish-workflow.md)。
 
 ## Progressive Disclosure
@@ -52,3 +57,6 @@ metadata:
 ## 边界
 
 仅支持个人账号；企业号暂不支持。CLI 支持 macOS / Linux / Windows（Intel/AMD 与 ARM64），Windows 自升级需重新安装。
+
+**发行包能力差异**：`douyin-open-cli` 存在只读发行版（`auth` / `video list|get|text|parse` / `user` / `self`），
+此时投稿、评论、站内搜索全部不可用。`check` 的 `capabilities` 字段会明确报告，不要假设文档里的命令一定存在。

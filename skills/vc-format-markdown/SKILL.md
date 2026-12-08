@@ -13,15 +13,17 @@ Transforms plain text or markdown into well-structured, reader-friendly content 
 All commands use `./vc-run vc-format-markdown <script>`.
 
 ```bash
-# Standard typography cleanup
+# Standard typography cleanup -> article-formatted.md（原稿不动）
 ./vc-run vc-format-markdown main article.md
 
 # Cleanup with quote replacement
 ./vc-run vc-format-markdown main article.md --quotes
 
-# Full formatting workflow
-./vc-run vc-format-markdown main article.md --optimize
+# Overwrite the original file (opt-in, 无备份)
+./vc-run vc-format-markdown main article.md --in-place
 ```
+
+默认输出 `{name}-formatted.md`，原稿保持原样；只有显式加 `--in-place` 才覆盖。未知参数会直接报错，不会被静默忽略。
 
 ## Intents
 
@@ -36,5 +38,3 @@ For detailed formatting principles, title formulas, and step-by-step workflows, 
 
 - [references/workflow.md](references/workflow.md) - **Full Formatting Workflow**
 - [references/title-formulas.md](references/title-formulas.md) - **High-Hook Title Patterns**
-- [references/preferences.md](references/preferences.md) - **EXTEND.md Options**
-- [references/technical-details.md](references/technical-details.md) - **Typography Script Options**

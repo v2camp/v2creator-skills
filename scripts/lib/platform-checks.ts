@@ -23,6 +23,8 @@ export interface PlatformCheck {
   riskNote: string;
   nextSteps: string[];
   version?: string;
+  /** CLI 实际暴露的能力；缺失的键表示未探测或该平台不适用。 */
+  capabilities?: Record<string, boolean>;
 }
 
 export interface CheckDeps {
@@ -320,10 +322,44 @@ export async function checkDouyin(deps: CheckDeps): Promise<PlatformCheck> {
   const which = await deps.exec("which", ["douyin-open-cli"]);
   const installed = which.code === 0;
   let version: string | undefined;
+  let capabilities: Record<string, boolean> | undefined;
 
   if (installed) {
-    const result = await deps.exec("douyin-open-cli", ["--version"]);
-    version = result.stdout.trim() || undefined;
+    const versionResult = await deps.exec("douyin-open-cli", ["--version"]);
+    version = versionResult.stdout.trim() || undefined;
+
+    // 官方宣传 37 条命令，但发行包/授权档位不同，实际暴露的可能只有查询类命令。
+    // 不探测就会给出 installed: true 的假安全感：能读数据，却投稿必失败。
+    const help = await deps.exec("douyin-open-cli", ["--help"]);
+    const helpText = `${help.stdout}\n${help.stderr}`;
+    capabilities = {
+      publish: /upload/i.test(helpText) && /publish/i.test(helpText),
+      interaction: /comment/i.test(helpText),
+      search: /search/i.test(helpText),
+    };
+  }
+
+  const missing = capabilities
+    ? [
+        capabilities.publish ? null : "投稿（video upload/publish）",
+        capabilities.interaction ? null : "评论互动（comment）",
+        capabilities.search ? null : "站内搜索（search）",
+      ].filter((v): v is string => v !== null)
+    : [];
+
+  const nextSteps: string[] = [];
+  if (!installed) {
+    nextSteps.push(
+      "按 references/cli-guide.md 运行官方 install.sh 安装 douyin-open-cli",
+      "扫码登录：douyin-open-cli auth login --begin",
+      "登录后重跑 ./vc-run vc-publish-douyin check",
+    );
+  } else if (missing.length > 0) {
+    nextSteps.push(
+      `当前 CLI 未暴露：${missing.join("、")}`,
+      "先跑 douyin-open-cli self update 确认已是最新版；仍缺失说明该发行包为查询版",
+      "发布改用抖音创作服务平台网页后台；本 skill 只做选题素材、文案与数据复盘",
+    );
   }
 
   return {
@@ -334,19 +370,16 @@ export async function checkDouyin(deps: CheckDeps): Promise<PlatformCheck> {
     installed,
     authenticated: "unknown",
     reachable: installed ? "unknown" : false,
-    detail: installed
-      ? "CLI 可用；用 auth login --begin 扫码授权"
-      : "未安装 douyin-open-cli；按 references/cli-guide.md 的官方脚本安装",
+    detail: !installed
+      ? "未安装 douyin-open-cli；按 references/cli-guide.md 的官方脚本安装"
+      : missing.length > 0
+        ? `CLI 可用，但只读：无 ${missing.join("、")} 命令，投稿需走网页后台`
+        : "CLI 可用且具备投稿/互动/搜索命令；用 auth login --begin 扫码授权",
     riskNote:
       "抖音官方 CLI，低风险；授权后可读取作品、评论与搜索历史，注意最小授权、隐私与发布确认。",
-    nextSteps: installed
-      ? []
-      : [
-          "按 references/cli-guide.md 运行官方 install.sh 安装 douyin-open-cli",
-          "扫码登录：douyin-open-cli auth login --begin",
-          "登录后重跑 ./vc-run vc-publish-douyin check",
-        ],
+    nextSteps,
     version,
+    capabilities,
   };
 }
 

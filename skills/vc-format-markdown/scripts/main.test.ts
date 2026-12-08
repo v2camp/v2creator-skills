@@ -32,6 +32,7 @@ test("formatMarkdown replaces quotes and reports which passes ran", async (t) =>
     spacing: false,
     quotes: true,
     emphasis: true,
+    inPlace: true,
   });
 
   assert.equal(result.success, true);
@@ -51,6 +52,7 @@ test("formatMarkdown keeps frontmatter intact and honors emphasis=false", async 
     spacing: false,
     quotes: false,
     emphasis: false,
+    inPlace: true,
   });
 
   assert.equal(result.success, true);
@@ -59,6 +61,18 @@ test("formatMarkdown keeps frontmatter intact and honors emphasis=false", async 
   assert.match(content, /^---\n/);
   assert.match(content, /title: "Hello"/);
   assert.match(content, /author: 测试/);
+});
+
+test("formatMarkdown writes {name}-formatted.md and leaves the original untouched by default", async (t) => {
+  const filePath = await makeTempMarkdown(t, `他说 "你好"。\n`);
+  const original = await fs.readFile(filePath, "utf8");
+
+  const result = formatMarkdown(filePath, { spacing: false, quotes: true });
+
+  assert.equal(result.success, true);
+  assert.equal(result.outputPath, filePath.replace(/\.md$/, "-formatted.md"));
+  assert.equal(await fs.readFile(filePath, "utf8"), original);
+  assert.match(await fs.readFile(result.outputPath, "utf8"), /“你好”/);
 });
 
 test("formatMarkdown reports failure for a missing file", async (t) => {

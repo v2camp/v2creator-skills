@@ -53,7 +53,7 @@ douyin-open-cli video list -h
 douyin-open-cli video list --count 10
 ```
 
-## 命令分组（30+ 命令）
+## 命令分组（30+ 命令，但发行包可能只暴露子集）
 
 | 分组 | 主要命令 | 用途 |
 |---|---|---|
@@ -64,7 +64,18 @@ douyin-open-cli video list --count 10
 | `avatar` | AI 分身（评论 / AI 聊天 / 私聊场景） | 官方托管或自建模型分身 |
 | `high-code-avatar` | 官方 Node.js 工程模板 → ZIP 上传 → 云端托管 | 自建 Agent 分身，支持服务卡/商品卡 |
 
-> **以 `--help` 与实际版本为准**：本表概括自 v1.0.1 发行包，具体参数随版本可能变化。
+> **先探测再使用**：本表概括官方 v1.0.1 发行包。实测存在**只读发行版**，`--help` 只有
+> `auth` / `video list|get|text|parse` / `user` / `self`，没有 `upload`、`publish`、`comment`、`search`。
+> 执行任何写操作前先跑：
+>
+> ```sh
+> douyin-open-cli --help          # 看模块是否存在
+> douyin-open-cli video --help    # 看是否有 upload / publish
+> ```
+>
+> 或直接看 `./vc-run vc-publish-douyin check` 输出的 `capabilities`：
+> 三者全 `true` 才按本表执行；任一为 `false` 就走网页后台，不要试错。
+> 具体参数同样以对应命令的 `-h` 为准。
 
 ## 安全护栏
 
