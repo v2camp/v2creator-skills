@@ -15,26 +15,25 @@ Currently supports two platforms: **wechat** and **xhs**.
 
 ## Usage
 
-> ⚠️ **Beta** — 此 skill 通过 AI 对话调用（prompt 驱动），以下 CLI 命令仅作参考，尚未实现。
-
-This skill is driven via prompt orchestration. Invoke it by describing what you need in the conversation.
+> ⚠️ **Beta** — 机扫（`audit`）是脚本，语义审核（事实核查 / 政治敏感 / 标题党）仍由 AI 在对话中完成。
 
 ```bash
-# [示例，暂不可用] Audit an article (auto-detect platform)
-# [示例，暂不可用] ./vc-run vc-content-review audit article.md
+# 机扫：医疗绝对化、收益承诺、诱导关注、AI 味 + 链接健康
+./vc-run vc-content-review audit article.md
 
-# [示例，暂不可用] Audit specifically for WeChat
-# [示例，暂不可用] ./vc-run vc-content-review audit article.md --platform wechat
-
-# [示例，暂不可用] Audit specifically for XHS
-# [示例，暂不可用] ./vc-run vc-content-review audit article.md --platform xhs
-
-# [示例，暂不可用] Audit a URL
-# [示例，暂不可用] ./vc-run vc-content-review audit https://example.com/post
+# 指定平台标签；离线或只想快速扫规则时跳过链接
+./vc-run vc-content-review audit article.md --platform xhs --no-links
 ```
+
+输出 JSON 到 stdout，退出码 **1 表示存在 BLOCK 或死链**（可直接用于流水线闸门），
+`REVIEW` / `PASS` 返回 0。链接的 `status: null` 表示无法验证（离线/超时/被拒），
+只标 REVIEW，不算死链——验证不了不等于坏了。
+
+机扫通过 ≠ 过审。它只挡「字面就能判死」的部分，三审里的语义判断仍按 `prompts/` 执行。
 
 ## Intents
 
+- **Machine scan (CLI)**: `audit` 判字面可确定的四类 + 链接健康，给退出码，可直接做流水线闸门。
 - **Compliance Audit**: Check for platform-specific red lines (politics, medical, shadowban terms).
 - **Fact-checking**: Verify numbers, entities, and claims via the host's web search tool (with graceful degradation when none is available — see `prompts/factcheck.md` Step 0).
 - **Link Health**: Verify URL reachability and accessibility.
